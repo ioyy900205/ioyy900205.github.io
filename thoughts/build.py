@@ -38,13 +38,13 @@ def read_notes():
         notes.append(meta)
     return sorted(notes,key=lambda x:(x['date'],x.get('order',0)),reverse=True)
 def shell(title,description,body,active='',path='/'):
-    nav=[('/','首页','home')]+[('/thoughts/'+k+'/',''+v,k) for k,v in SECTIONS.items()]+[('/thoughts/ai/','AI 技术','ai'),('/thoughts/about/','关于','about')]
+    nav=[('/thoughts/'+k+'/',''+v,k) for k,v in SECTIONS.items()]+[('/thoughts/ai/','AI 技术','ai'),('/thoughts/about/','关于','about')]
     links=''.join('<a href="'+u+'"'+(' aria-current="page"' if active==k else '')+'>'+v+'</a>' for u,v,k in nav)
     return '''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>'''+e(title)+'''</title><meta name="description" content="'''+e(description)+'''">
 <meta name="theme-color" content="#f6f6f3"><meta property="og:title" content="'''+e(title)+'''"><meta property="og:description" content="'''+e(description)+'''"><meta property="og:url" content="'''+BASE+path+'''">
-<link rel="canonical" href="'''+BASE+path+'''"><link rel="alternate" type="application/rss+xml" title="思考的痕迹" href="/thoughts/feed.xml"><link rel="stylesheet" href="/thoughts/style.css"></head>
+<link rel="canonical" href="'''+BASE+path+'''"><link rel="alternate" type="application/rss+xml" title="思考的痕迹" href="/thoughts/feed.xml"><link rel="stylesheet" href="/thoughts/style.css?v=mobile3"></head>
 <body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航">'''+links+'''</nav></div></header><main class="wrap">'''+body+'''</main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a><a href="/legacy.html">旧站</a></div></footer></body></html>'''
 def note_url(n):return '/thoughts/notes/'+n['slug']+'/'
 def rows(notes):
@@ -78,10 +78,9 @@ def tech_landing():
     return '<section class="page-intro"><div class="eyebrow">AI &amp; ENGINEERING / 2021 — NOW</div><h1>AI 技术笔记</h1><p>从早期计算机视觉、深度学习与工程实践，到语音增强和 AI 辅助科研。保留原始文章与日期，也为持续更新的技术思考留出空间。</p></section><section class="tech-section"><div class="section-heading"><div><div class="eyebrow">SELECTED PROJECTS</div><h2>公开研究与工具</h2></div></div>'+project_grid()+'</section><section class="tech-section"><div class="section-heading"><div><div class="eyebrow">TECHNICAL ARCHIVE</div><h2>历史技术文章</h2></div><span class="muted">'+str(len(TECH))+' 篇</span></div><p class="muted">以下为旧站文章索引，保留原文与原发布日期。部分内容可能未完成或已过时，未重新进行技术审校。</p><div class="topic-chips">'+anchors+'</div>'+groups+'</section>'
 write('thoughts/ai/index.html',shell('AI 技术笔记 · '+SITE,'AI 技术笔记、公开研究与历史技术文章。',tech_landing(),'ai','/thoughts/ai/'))
 
-hero='''<section class="hero"><img class="personal-avatar" src="/thoughts/rabbit-avatar.jpg" alt="个人头像" width="104" height="104"><div class="eyebrow"><span class="dot"></span> 独立笔记 · 持续更新</div><h1>思考的痕迹<span class="period">.</span></h1><p class="hero-sub">关于技术、人性、商业与生活。</p><p class="hero-desc">把读过的书、遇到的问题和反复修正的判断，留在一个可以长期回看的地方。也希望借此遇见对同样问题感兴趣的人。</p><div class="hero-actions"><a class="primary" href="#latest">开始阅读 <span>↓</span></a><a class="subtle" href="/thoughts/about/">为什么写作 <span>↗</span></a></div></section>'''
+hero='''<section class="hero"><img class="personal-avatar" src="/thoughts/rabbit-avatar.jpg?v=mobile3" alt="个人头像：兔子" width="112" height="112" fetchpriority="high"><div class="hero-copy"><div class="eyebrow">TRACES OF THOUGHT</div><h1>思考的痕迹</h1><p class="hero-sub">技术 · 阅读 · 人性 · 生活</p><p class="hero-desc">记录读过的书、做过的研究，以及那些值得反复思考的问题。也希望遇见对同样问题感兴趣的人。</p></div></section>'''
 cats=''.join('<a class="category" href="/thoughts/'+k+'/"><span class="cat-en">'+EN[k]+'</span><strong>'+v+'</strong><span class="cat-count">'+str(sum(n['category']==k for n in notes))+' 篇笔记 ↗</span></a>' for k,v in SECTIONS.items())
-home=hero+'<section class="category-grid" aria-label="栏目">'+cats+'</section><section id="latest" class="notes"><div class="section-heading"><div><div class="eyebrow">THE NOTEBOOK</div><h2>最近的思考</h2></div><span class="muted">初版 · 问题种子</span></div>'+rows(notes)+'</section><section class="dialogue"><div class="eyebrow">OPEN QUESTIONS</div><h2>欢迎不同的答案。</h2><p>如果你读过同一本书、遇到过相似的问题，或对某个观点有不同理解，欢迎留下你的思考。</p><a class="subtle" href="https://github.com/ioyy900205/ioyy900205.github.io/issues">公开交流 ↗</a></section>'
-home=home.replace('<section id="latest"', '<section class="home-tech"><div class="section-heading"><div><div class="eyebrow">AI &amp; ENGINEERING</div><h2>技术与研究</h2></div><a class="subtle" href="/thoughts/ai/">全部技术笔记 ↗</a></div><p>'+str(len(TECH))+' 篇历史技术文章 · '+str(len(PROJECTS))+' 个公开项目 · 持续积累</p>'+project_grid()+'</section><section id="latest"',1)
+home=hero+'<section class="home-tech"><a class="tech-link" href="/thoughts/ai/"><span class="arrow">↗</span><strong>AI 技术与研究</strong><p>'+str(len(TECH))+' 篇技术文章 · '+str(len(PROJECTS))+' 个公开项目</p></a></section><section id="latest" class="notes home-latest"><div class="section-heading"><h2>最近的思考</h2><span class="muted">问题种子</span></div>'+rows(notes)+'</section><section class="dialogue"><h2>欢迎交流</h2><p>欢迎对同样的问题提出不同的理解。</p><a class="subtle" href="https://github.com/ioyy900205/ioyy900205.github.io/issues">公开交流 ↗</a></section>'
 write('index.html',shell(SITE,'关于技术、人性、商业与生活的独立笔记。',home,'home'))
 descs={'thoughts':'从日常观察出发，追问现象背后的原因。','reading':'不止记录读过什么，更关注一本书留下了什么问题。','research':'关注算法的本质、研究方法与技术变化。','business':'关于企业价值、财富增长和长期判断。'}
 for k,v in SECTIONS.items():
