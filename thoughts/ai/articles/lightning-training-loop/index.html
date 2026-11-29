@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyTorch Lightning：训练流程伪代码 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/lightning-training-loop/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#engineering">← 工程、训练与部署</a><div class="eyebrow article-meta">工程、训练与部署 · 历史技术笔记</div><h1>PyTorch Lightning：训练流程伪代码</h1><p class="technical-date">初稿 2022-01-05 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><div class="prose technical-prose"><p>这里有宝藏</p>
+<p>请自行提取</p>
+<hr>
+
+<h2 id="1-训练伪代码">1. 训练伪代码</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">fit</span>(<span style="color:#f92672">...</span>):
+    on_fit_start()
+
+    <span style="color:#66d9ef">if</span> global_rank <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+        <span style="color:#75715e"># prepare data is called on GLOBAL_ZERO only</span>
+        prepare_data()
+
+    <span style="color:#66d9ef">for</span> gpu<span style="color:#f92672">/</span>tpu <span style="color:#f92672">in</span> gpu<span style="color:#f92672">/</span>tpus:
+        train_on_device(model<span style="color:#f92672">.</span>copy())
+
+    on_fit_end()
+
+<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">train_on_device</span>(model):
+    <span style="color:#75715e"># setup is called PER DEVICE</span>
+    setup()
+    configure_optimizers()
+    on_pretrain_routine_start()
+
+    <span style="color:#66d9ef">for</span> epoch <span style="color:#f92672">in</span> epochs:
+        train_loop()
+
+    teardown()
+
+<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">train_loop</span>():
+    on_train_epoch_start()
+    train_outs <span style="color:#f92672">=</span> []
+    <span style="color:#66d9ef">for</span> train_batch <span style="color:#f92672">in</span> train_dataloader():
+        on_train_batch_start()
+
+        <span style="color:#75715e"># ----- train_step methods -------</span>
+        out <span style="color:#f92672">=</span> training_step(batch)
+        train_outs<span style="color:#f92672">.</span>append(out)
+
+        loss <span style="color:#f92672">=</span> out<span style="color:#f92672">.</span>loss
+
+        backward()
+        on_after_backward()
+        optimizer_step()
+        on_before_zero_grad()
+        optimizer_zero_grad()
+
+        on_train_batch_end(out)
+
+        <span style="color:#66d9ef">if</span> should_check_val:
+            val_loop()
+
+    <span style="color:#75715e"># end training epoch</span>
+    logs <span style="color:#f92672">=</span> training_epoch_end(outs)
+
+<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">val_loop</span>():
+    model<span style="color:#f92672">.</span>eval()
+    torch<span style="color:#f92672">.</span>set_grad_enabled(<span style="color:#66d9ef">False</span>)
+
+    on_validation_epoch_start()
+    val_outs <span style="color:#f92672">=</span> []
+    <span style="color:#66d9ef">for</span> val_batch <span style="color:#f92672">in</span> val_dataloader():
+        on_validation_batch_start()
+
+        <span style="color:#75715e"># -------- val step methods -------</span>
+        out <span style="color:#f92672">=</span> validation_step(val_batch)
+        val_outs<span style="color:#f92672">.</span>append(out)
+
+        on_validation_batch_end(out)
+
+    validation_epoch_end(val_outs)
+    on_validation_epoch_end()
+
+    <span style="color:#75715e"># set up for train</span>
+    model<span style="color:#f92672">.</span>train()
+    torch<span style="color:#f92672">.</span>set_grad_enabled(<span style="color:#66d9ef">True</span>)
+
+</code></pre></div><hr>
+<p><strong>参考资料</strong></p></div><div class="article-end"><a href="/thoughts/ai/#engineering">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
