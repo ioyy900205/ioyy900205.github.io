@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像质量评估：审稿阅读笔记 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/image-quality/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#vision">← 计算机视觉</a><div class="eyebrow article-meta">计算机视觉 · 历史技术笔记</div><h1>图像质量评估：审稿阅读笔记</h1><p class="technical-date">初稿 2021-05-10 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#审稿学习系列01图像质量评估">审稿学习系列01——图像质量评估</a></li><li><a href="#21-主观方法">2.1. 主观方法</a></li><li><a href="#22-客观方法">2.2. 客观方法</a></li><li><a href="#31-全参考full-reference-iqa-fr-iqa">3.1. 全参考(Full Reference-IQA, FR-IQA)</a></li><li><a href="#32-半参考reduced-reference-iqa-rr-iqa">3.2. 半参考(Reduced Reference-IQA, RR-IQA)</a></li><li><a href="#33-无参考no-reference-iqa-nr-iqa">3.3. 无参考(No Reference-IQA, NR-IQA)</a></li><li><a href="#51-评估指标">5.1. 评估指标</a></li></ol></details><div class="prose technical-prose"><hr>
+<h2 id="审稿学习系列01图像质量评估">审稿学习系列01——图像质量评估</h2>
+<p>LIU Liang</p>
+<hr>
+<ul>
+<li><a href="#1-%E8%83%8C%E6%99%AF">1. 背景</a></li>
+<li><a href="#2-%E5%9B%BE%E5%83%8F%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0image-quality-assessment-iqa%E6%96%B9%E6%B3%95%E5%88%86%E7%B1%BB">2. 图像质量评估（Image Quality Assessment, IQA）——方法分类</a>
+<ul>
+<li><a href="#21-%E4%B8%BB%E8%A7%82%E6%96%B9%E6%B3%95">2.1. 主观方法</a></li>
+<li><a href="#22-%E5%AE%A2%E8%A7%82%E6%96%B9%E6%B3%95">2.2. 客观方法</a></li>
+</ul>
+</li>
+<li><a href="#3-%E5%9B%BE%E5%83%8F%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0image-quality-assessment-iqa%E5%9B%BE%E5%83%8F%E6%8F%90%E4%BE%9B%E4%BF%A1%E6%81%AF%E5%88%86%E7%B1%BB">3. 图像质量评估（Image Quality Assessment, IQA）——图像提供信息分类</a>
+<ul>
+<li><a href="#31-%E5%85%A8%E5%8F%82%E8%80%83full-reference-iqa-fr-iqa">3.1. 全参考(Full Reference-IQA, FR-IQA)</a></li>
+<li><a href="#32-%E5%8D%8A%E5%8F%82%E8%80%83reduced-reference-iqa-rr-iqa">3.2. 半参考(Reduced Reference-IQA, RR-IQA)</a></li>
+<li><a href="#33-%E6%97%A0%E5%8F%82%E8%80%83no-reference-iqa-nr-iqa">3.3. 无参考(No Reference-IQA, NR-IQA)</a></li>
+</ul>
+</li>
+<li><a href="#4-%E6%95%B0%E6%8D%AE%E9%9B%86">4. 数据集</a></li>
+<li><a href="#5-%E8%AF%84%E4%BC%B0%E6%96%B9%E6%B3%95">5. 评估方法</a>
+<ul>
+<li><a href="#51-%E8%AF%84%E4%BC%B0%E6%8C%87%E6%A0%87">5.1. 评估指标</a></li>
+</ul>
+</li>
+<li><a href="#6-%E7%BB%93%E6%9E%9C">6. 结果</a></li>
+</ul>
+<h1 id="1-背景">1. 背景</h1>
+<p>质量评估(Quality Assessment，QA)在许多领域有其广泛的实用性。（比如图像压缩、视频编解码、视频监控等。）</p>
+<p>并且对高效、可靠质量评估的<strong>需求</strong>日益增加，所以QA成为一个感兴趣的研究领域。</p>
+<p>每年都涌现出大量的新的QA算法，有些是扩展已有的算法，也有一些是QA算法的应用。</p>
+<p>质量评估可分为：</p>
+<ol>
+<li>
+<p>图像质量评估（Image Quality Assessment, IQA）</p>
+</li>
+<li>
+<p>视频质量评估（Video Quality Assessment, VQA）</p>
+</li>
+</ol>
+<h1 id="2-图像质量评估image-quality-assessment-iqa方法分类">2. 图像质量评估（Image Quality Assessment, IQA）——方法分类</h1>
+<h2 id="21-主观方法">2.1. 主观方法</h2>
+<p>主观评估就是从人的主观感知来评价图像的质量，首先给出原始参考图像和失真图像，让标注者给失真图像评分，一般采用平均主观得分（Mean Opinion Score, MOS）或平均主观得分差异（Differential Mean Opinion Score, DMOS）表示。</p>
+<p>主观评估费时费力，在实际应用中不可行，并且主观实验受观看距离、显示设备、照明条件、观测者的视觉能力、情绪等诸多因素影响。</p>
+<h2 id="22-客观方法">2.2. 客观方法</h2>
+<p>客观评估使用数学模型给出量化值，可以使用图像处理技术生成一批失真图像，操作简单，已经成为IQA研究的重点。图像质量评估算法的目标是自动评估与人的主观质量判断相一致的客观图像质量。</p>
+<h1 id="3-图像质量评估image-quality-assessment-iqa图像提供信息分类">3. 图像质量评估（Image Quality Assessment, IQA）——图像提供信息分类</h1>
+<h2 id="31-全参考full-reference-iqa-fr-iqa">3.1. 全参考(Full Reference-IQA, FR-IQA)</h2>
+<p>FR-IQA同时有原始(无失真、参考)图像和失真图像,难度较低，核心是对比两幅图像的信息量或特征相似度，是研究比较成熟的方向。</p>
+<h2 id="32-半参考reduced-reference-iqa-rr-iqa">3.2. 半参考(Reduced Reference-IQA, RR-IQA)</h2>
+<p>RR-IQA只有原始图像的部分信息或从参考图像中提取的部分特征，此类方法介于FR-IQA和NR-IQA之间，且任何FR-IQA和NR-IQA方法经过适当加工都可以转换成RR-IQA方法。</p>
+<h2 id="33-无参考no-reference-iqa-nr-iqa">3.3. 无参考(No Reference-IQA, NR-IQA)</h2>
+<p>无参考也叫盲参考(Blind IQA, BIQA)。NR-IQA只有失真图像，难度较高，是近些年的研究热点，也是IQA中最有挑战的问题。
+进一步，NR-IQA类算法还可以细分成两类：</p>
+<ul>
+<li>一类研究特定类型的图像质量，比如估计模糊、块效应、噪声的严重程度。</li>
+<li>一类估计非特定类型的图像质量，也就是一个通用的失真评估。</li>
+</ul>
+<p>一般在实际应用中无法提供参考图像，所以NR-IQA最有实用价值，也有着广泛的应用，使用起来也非常方便，同时，由于图像内容的千变万化并且无参考，也使得NR-IQA成为较难的研究对象</p>
+<h1 id="4-数据集">4. 数据集</h1>
+<p>LIVE，TID2008，TID2013，CSIQ，IVC和Toyama。
+<img loading="lazy" decoding="async" src="https://pic3.zhimg.com/v2-52704ccf942da983ad2344322779a626_r.jpg" alt="https://pic3.zhimg.com/v2-52704ccf942da983ad2344322779a626_r.jpg"></p>
+<h1 id="5-评估方法">5. 评估方法</h1>
+<h2 id="51-评估指标">5.1. 评估指标</h2>
+<p>线性相关系数（Linear Correlation Coefficient, LCC）</p>
+<pre><code>LCC也叫Pearson相关系数（PLCC），描述了主、客观评估之间的线性相关性
+</code></pre>
+<p>Spearman秩相关系数（Spearman&rsquo;s Rank Order Correlation Coefficient, SROCC）</p>
+<pre><code>SROCC衡量算法预测的单调性
+</code></pre>
+<p>除此之外，还有Kendall秩相关系数（Kendall Rank Order Correlation Coefficient，KROCC）、均方根误差（Root Mean Square Error， RMSE）等评估指标。KROCC的性质和SROCC一样，也衡量了算法预测的单调性。RMSE计算MOS与算法预测值之间的绝对误差，衡量算法预测的准确性。</p>
+<h1 id="6-结果">6. 结果</h1>
+<p>统计了一些FR-IQA算法和NR-IQA算法在LIVE数据集上的表现，到目前为止结果最好是RankIQA，RankIQA在NR-IQA上的评估指标甚至超过了FR-IQA</p>
+<p><img loading="lazy" decoding="async" src="https://pic2.zhimg.com/v2-d30ba14d90ef9d018a6ec03d7c921b1d_r.jpg" alt="https://pic2.zhimg.com/v2-d30ba14d90ef9d018a6ec03d7c921b1d_r.jpg"></p></div><div class="article-end"><a href="/thoughts/ai/#vision">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

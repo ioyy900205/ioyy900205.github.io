@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GFNet 源码解析 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/gfnet-code/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#vision">← 计算机视觉</a><div class="eyebrow article-meta">计算机视觉 · 历史技术笔记</div><h1>GFNet 源码解析</h1><p class="technical-date">初稿 2021-06-07 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-inference模块">1. inference模块</a></li><li><a href="#11-initial">1.1. initial</a></li><li><a href="#12-载入模型部分">1.2. 载入模型部分</a></li><li><a href="#13-载入数据集部分">1.3. 载入数据集部分</a></li><li><a href="#14-step3">1.4. step3</a></li></ol></details><div class="prose technical-prose"><p>26——GFNet源码解读</p>
+<hr>
+<ul>
+<li><a href="#%E6%A0%87%E9%A2%98">标题</a></li>
+</ul>
+<h2 id="1-inference模块">1. inference模块</h2>
+<h3 id="11-initial">1.1. initial</h3>
+<p>设置参数：数据集地址;checkpoint_path;eval_model</p>
+<h3 id="12-载入模型部分">1.2. 载入模型部分</h3>
+<p><strong>导入checkpoint,并读取数据</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">        model_arch <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;model_name&#39;</span>]
+        patch_size <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;patch_size&#39;</span>]
+        prime_size <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;patch_size&#39;</span>]
+        flops <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;flops&#39;</span>]
+        model_flops <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;model_flops&#39;</span>]
+        policy_flops <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;policy_flops&#39;</span>]
+        fc_flops <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;fc_flops&#39;</span>]
+        anytime_classification <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;anytime_classification&#39;</span>]
+        budgeted_batch_classification <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;budgeted_batch_classification&#39;</span>]
+        dynamic_threshold <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#39;dynamic_threshold&#39;</span>]
+        maximum_length <span style="color:#f92672">=</span> len(checkpoint[<span style="color:#e6db74">&#39;flops&#39;</span>])
+</code></pre></div><p>model_configurations载入字典对应文件。</p>
+<p>检查eval_model 并载入模型 (model and model_prime)</p>
+<h3 id="13-载入数据集部分">1.3. 载入数据集部分</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">
+        traindir <span style="color:#f92672">=</span> args<span style="color:#f92672">.</span>data_url <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;train/&#39;</span>
+        valdir <span style="color:#f92672">=</span> args<span style="color:#f92672">.</span>data_url <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;val/&#39;</span>
+
+        normalize <span style="color:#f92672">=</span> transforms<span style="color:#f92672">.</span>Normalize(mean<span style="color:#f92672">=</span>[<span style="color:#ae81ff">0.485</span>, <span style="color:#ae81ff">0.456</span>, <span style="color:#ae81ff">0.406</span>],
+                                         std<span style="color:#f92672">=</span>[<span style="color:#ae81ff">0.229</span>, <span style="color:#ae81ff">0.224</span>, <span style="color:#ae81ff">0.225</span>])
+
+        train_set <span style="color:#f92672">=</span> datasets<span style="color:#f92672">.</span>ImageFolder(traindir, transforms<span style="color:#f92672">.</span>Compose([
+                transforms<span style="color:#f92672">.</span>RandomResizedCrop(model_configuration[<span style="color:#e6db74">&#39;image_size&#39;</span>], interpolation<span style="color:#f92672">=</span>model_configuration[<span style="color:#e6db74">&#39;dataset_interpolation&#39;</span>]),
+                transforms<span style="color:#f92672">.</span>RandomHorizontalFlip(),
+                transforms<span style="color:#f92672">.</span>ToTensor(),
+                normalize ]))
+        train_set_index <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>randperm(len(train_set))
+        train_loader <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>utils<span style="color:#f92672">.</span>data<span style="color:#f92672">.</span>DataLoader(train_set, batch_size<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span>, num_workers<span style="color:#f92672">=</span><span style="color:#ae81ff">32</span>, pin_memory<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>,
+                sampler<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>utils<span style="color:#f92672">.</span>data<span style="color:#f92672">.</span>sampler<span style="color:#f92672">.</span>SubsetRandomSampler(train_set_index[<span style="color:#f92672">-</span><span style="color:#ae81ff">200000</span>:]))
+
+        val_loader <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>utils<span style="color:#f92672">.</span>data<span style="color:#f92672">.</span>DataLoader(
+            datasets<span style="color:#f92672">.</span>ImageFolder(valdir, transforms<span style="color:#f92672">.</span>Compose([
+                transforms<span style="color:#f92672">.</span>Resize(int(model_configuration[<span style="color:#e6db74">&#39;image_size&#39;</span>]<span style="color:#f92672">/</span>model_configuration[<span style="color:#e6db74">&#39;crop_pct&#39;</span>]), interpolation <span style="color:#f92672">=</span> model_configuration[<span style="color:#e6db74">&#39;dataset_interpolation&#39;</span>]),
+                transforms<span style="color:#f92672">.</span>CenterCrop(model_configuration[<span style="color:#e6db74">&#39;image_size&#39;</span>]),
+                transforms<span style="color:#f92672">.</span>ToTensor(),
+                normalize])),
+            batch_size<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span>, shuffle<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, num_workers<span style="color:#f92672">=</span><span style="color:#ae81ff">16</span>, pin_memory<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)
+
+</code></pre></div><h3 id="14-step3">1.4. step3</h3>
+<hr>
+<p><strong>参考资料</strong></p></div><div class="article-end"><a href="/thoughts/ai/#vision">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
