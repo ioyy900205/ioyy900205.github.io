@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conv-TasNet：时域语音分离的基本思想 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/conv-tasnet/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#speech">← 语音与音频</a><div class="eyebrow article-meta">语音与音频 · 历史技术笔记</div><h1>Conv-TasNet：时域语音分离的基本思想</h1><p class="technical-date">初稿 2021-12-23 · 2026-11-29 整理</p><section class="article-summary"><strong>核心思想</strong><p>Conv-TasNet 的核心不只是把 STFT 换成一维卷积，而是把信号表示、分离掩码与波形重建纳入端到端优化。可学习表示并不天然保证低延迟，因果卷积、归一化和分帧机制仍需单独考察。</p></section><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版并补充核心思想，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-原来的缺点">传统方案的局限</a></li><li><a href="#2-stft的问题">固定时频表示的局限</a></li><li><a href="#3-lstm的问题">循环分离网络的局限</a></li><li><a href="#4-代码给你的启发">从 PyTorch 实现理解数据流</a></li></ol></details><div class="prose technical-prose">
+<hr>
+
+<h2 id="1-原来的缺点">传统方案的局限</h2>
+<ul>
+<li>信号相位和幅度的解耦</li>
+<li>语音分离时频表示的次优性</li>
+<li>以及计算频谱的时间延迟等</li>
+</ul>
+<h2 id="2-stft的问题">固定时频表示的局限</h2>
+<ul>
+<li>第一，STFT是一种通用的信号变换方法，它对语音分离来说不一定是最佳的。</li>
+<li>第二，对干净声源的相位进行精确重建是一个重要的问题，并且相位的错误估计- 会拉低重建音频的上限。尽管一些方法通过重建相位来缓解此问题，但性能仍然欠佳。</li>
+<li>第三，成功地从时频表示中分离声源，要求对混合信号进行高分辨-率的频率分解，这需要较长的时间窗来计算STFT。该要求增加了系统的最小延迟，这限制了其在实时、低延迟应用中的适用性。例如，在大多数语音分离系统中，STFT的窗口长度至少为32 ms，在音乐分离应用中甚至更大，而音乐分离应用则需要更高分辨率的频谱（高于90 ms ）。</li>
+</ul>
+<h2 id="3-lstm的问题">循环分离网络的局限</h2>
+<p>原始TasNet将深度长短时记忆（LSTM）网络作为分离模块会大大限制其适用性。</p>
+<ul>
+<li>第一，在编码器中选择较小的核大小（即波形段的长度）会增加编码器输出的长度，这使得LSTM的训练变得难以管理。</li>
+<li>第二，深度LSTM网络中的大量参数显著增加了其计算成本，并限制了其在低资源、低功耗平台（例如可穿戴式听力设备）中的适用性。</li>
+<li>第三个问题是LSTM网络在时间上的长期依赖性，这经常导致分离准确性不一致，</li>
+</ul>
+<h2 id="4-代码给你的启发">从 PyTorch 实现理解数据流</h2>
+<p>我这里参考的是官方pytorch example里面实现的代码</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">forward</span>(self, input: torch<span style="color:#f92672">.</span>Tensor) <span style="color:#f92672">-&gt;</span> torch<span style="color:#f92672">.</span>Tensor:
+     <span style="color:#e6db74">&#34;&#34;&#34;Perform source separation. Generate audio source waveforms.
+</span><span style="color:#e6db74">     Args:
+</span><span style="color:#e6db74">         input (torch.Tensor): 3D Tensor with shape [batch, channel==1, frames]
+</span><span style="color:#e6db74">     Returns:
+</span><span style="color:#e6db74">         Tensor: 3D Tensor with shape [batch, channel==num_sources, frames]
+</span><span style="color:#e6db74">     &#34;&#34;&#34;</span>
+     <span style="color:#66d9ef">if</span> input<span style="color:#f92672">.</span>ndim <span style="color:#f92672">!=</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">or</span> input<span style="color:#f92672">.</span>shape[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">!=</span> <span style="color:#ae81ff">1</span>:
+         <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(
+             <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Expected 3D tensor (batch, channel==1, frames). Found: </span><span style="color:#e6db74">{</span>input<span style="color:#f92672">.</span>shape<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+         )
+
+     <span style="color:#75715e"># B: batch size</span>
+     <span style="color:#75715e"># L: input frame length</span>
+     <span style="color:#75715e"># L&#39;: padded input frame length</span>
+     <span style="color:#75715e"># F: feature dimension</span>
+     <span style="color:#75715e"># M: feature frame length</span>
+     <span style="color:#75715e"># S: number of sources</span>
+
+     padded, num_pads <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_align_num_frames_with_strides(input)  <span style="color:#75715e"># B, 1, L&#39;</span>
+     batch_size, num_padded_frames <span style="color:#f92672">=</span> padded<span style="color:#f92672">.</span>shape[<span style="color:#ae81ff">0</span>], padded<span style="color:#f92672">.</span>shape[<span style="color:#ae81ff">2</span>]
+     feats <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>encoder(padded)  <span style="color:#75715e"># B, F, M</span>
+     masked <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>mask_generator(feats) <span style="color:#f92672">*</span> feats<span style="color:#f92672">.</span>unsqueeze(<span style="color:#ae81ff">1</span>)  <span style="color:#75715e"># B, S, F, M</span>
+     masked <span style="color:#f92672">=</span> masked<span style="color:#f92672">.</span>view(
+         batch_size <span style="color:#f92672">*</span> self<span style="color:#f92672">.</span>num_sources, self<span style="color:#f92672">.</span>enc_num_feats, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>
+     )  <span style="color:#75715e"># B*S, F, M</span>
+     decoded <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>decoder(masked)  <span style="color:#75715e"># B*S, 1, L&#39;</span>
+     output <span style="color:#f92672">=</span> decoded<span style="color:#f92672">.</span>view(
+         batch_size, self<span style="color:#f92672">.</span>num_sources, num_padded_frames
+     )  <span style="color:#75715e"># B, S, L&#39;</span>
+     <span style="color:#66d9ef">if</span> num_pads <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>:
+         output <span style="color:#f92672">=</span> output[<span style="color:#f92672">...</span>, :<span style="color:#f92672">-</span>num_pads]  <span style="color:#75715e"># B, S, L</span>
+     <span style="color:#66d9ef">return</span> output
+
+</code></pre></div><p>首先将input规整，得到padded的wav和pad的数量。 这个最后需要将语音进行裁剪的。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">if</span> num_pads <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>:
+            output <span style="color:#f92672">=</span> output[<span style="color:#f92672">...</span>, :<span style="color:#f92672">-</span>num_pads] 
+</code></pre></div><p>self.encoder 可类比 512的STFT</p>
+<p>我这里直接给结果</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">padded<span style="color:#f92672">.</span>shape <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>Size([<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">320000</span>])
+feats<span style="color:#f92672">.</span>shape <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>Size([<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">512</span>, <span style="color:#ae81ff">40001</span>])
+
+feats <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>encoder(padded)
+</code></pre></div><p>之后feats 进 self.mask_generator 并点乘 feats 得到 masked</p>
+<p>比较重要的地方是mask_generator</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">forward</span>(self, input: torch<span style="color:#f92672">.</span>Tensor) <span style="color:#f92672">-&gt;</span> torch<span style="color:#f92672">.</span>Tensor:
+     <span style="color:#e6db74">&#34;&#34;&#34;Generate separation mask.
+</span><span style="color:#e6db74">     Args:
+</span><span style="color:#e6db74">         input (torch.Tensor): 3D Tensor with shape [batch, features, frames]
+</span><span style="color:#e6db74">     Returns:
+</span><span style="color:#e6db74">         Tensor: shape [batch, num_sources, features, frames]
+</span><span style="color:#e6db74">     &#34;&#34;&#34;</span>
+     batch_size <span style="color:#f92672">=</span> input<span style="color:#f92672">.</span>shape[<span style="color:#ae81ff">0</span>]
+     feats <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>input_norm(input)
+     feats <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>input_conv(feats)
+     output <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.0</span>
+     <span style="color:#66d9ef">for</span> layer <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>conv_layers:
+         residual, skip <span style="color:#f92672">=</span> layer(feats)
+         <span style="color:#66d9ef">if</span> residual <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:  <span style="color:#75715e"># the last conv layer does not produce residual</span>
+             feats <span style="color:#f92672">=</span> feats <span style="color:#f92672">+</span> residual
+         output <span style="color:#f92672">=</span> output <span style="color:#f92672">+</span> skip
+     output <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>output_prelu(output)
+     output <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>output_conv(output)
+     output <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>mask_activate(output)
+     <span style="color:#66d9ef">return</span> output<span style="color:#f92672">.</span>view(batch_size, self<span style="color:#f92672">.</span>num_sources, self<span style="color:#f92672">.</span>input_dim, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>)
+
+</code></pre></div><p>这里做数据规整操纵的是GN</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">self<span style="color:#f92672">.</span>input_norm <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>nn<span style="color:#f92672">.</span>GroupNorm(
+         num_groups<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, num_channels<span style="color:#f92672">=</span>input_dim, eps<span style="color:#f92672">=</span><span style="color:#ae81ff">1e-8</span>
+     )
+</code></pre></div><p>再接一个数据压缩</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">self<span style="color:#f92672">.</span>input_conv <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>nn<span style="color:#f92672">.</span>Conv1d(
+   in_channels<span style="color:#f92672">=</span>input_dim, out_channels<span style="color:#f92672">=</span>num_feats, kernel_size<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>
+)
+</code></pre></div><p>将512维压缩到128维</p>
+<p>**之后进入Conv_Layers: **</p>
+<ul>
+<li>是conv_layers 使用append方式加入到nn.ModuleList</li>
+<li>添加的就是ConvBLock</li>
+<li>ConvBLock中
+<ul>
+<li>堆叠Conv1d PReLU GN Conv1d PReLU GN</li>
+<li>打包一个残差连接</li>
+<li>打包一个skip连接</li>
+</ul>
+</li>
+</ul>
+<p>有意思的是 残差和skip用同样的Conv1d和同样的配置实现</p>
+<p><img loading="lazy" decoding="async" src="https://img-blog.csdnimg.cn/20200629161816304.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3dqcmVueGlubGVp,size_16,color_FFFFFF,t_70#pic_center" alt=""></p>
+<hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://blog.csdn.net/wjrenxinlei/article/details/107018571">https://blog.csdn.net/wjrenxinlei/article/details/107018571</a></p></div><div class="article-end"><a href="/thoughts/ai/#speech">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

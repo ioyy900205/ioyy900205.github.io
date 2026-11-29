@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音视觉语音分离：问题与思路 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/audio-visual-separation/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#speech">← 语音与音频</a><div class="eyebrow article-meta">语音与音频 · 历史技术笔记</div><h1>音视觉语音分离：问题与思路</h1><p class="technical-date">初稿 2023-08-31 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#11-多样性和深度相关性">1.1 多样性和深度相关性</a></li><li><a href="#12-位置动态变化">1.2 位置动态变化</a></li><li><a href="#13-身份依赖">1.3 身份依赖</a></li><li><a href="#14-辅助信息完好情况下还有提升空间">1.4 辅助信息完好情况下，还有提升空间</a></li><li><a href="#15-辅助信息不完好的情况下质量偏低">1.5 辅助信息不完好的情况下，质量偏低</a></li></ol></details><div class="prose technical-prose"><p>在此处编辑 blog.walterlv.com 的博客摘要</p>
+<hr>
+
+<h1 id="1-问题整理">1. 问题整理</h1>
+<h2 id="11-多样性和深度相关性">1.1 多样性和深度相关性</h2>
+<p>在已有的研究中，利用多模态辅助的语音分离技术过分追求辅助信息的<strong>多样性</strong>，而忽略了单个辅助信息与语音信号之间的<strong>深度相关性</strong></p>
+<p>现象：</p>
+<ul>
+<li>利用视觉等辅助信息的语音分离模型过于依赖视觉信息，在面对视觉信息不足等现实情况时鲁棒性偏低</li>
+<li>对于视觉信息完全丢失的情景，利用纯语音分离得到的目标语音质量明显低于多模态分离得到的语音</li>
+</ul>
+<h2 id="12-位置动态变化">1.2 位置动态变化</h2>
+<p>现象：</p>
+<ul>
+<li>由于人物置身于会场，位置可任意更改，注意力也同样可以调节。这是置身其中的先天优势。然而面对录制好的音频或者视频，目标说话人和说话人的语音都是固定的。</li>
+</ul>
+<h2 id="13-身份依赖">1.3 身份依赖</h2>
+<p>现象：</p>
+<ul>
+<li>语音分离最容易产生的问题是依赖身份信息。对于训练中使用的样本说话人，分离的性能较高，但是换了几个训练中没有出现的目标说话人之后语音分离的性能大幅度降低。这就是过度依赖说话人身份的分离模型。</li>
+</ul>
+<h2 id="14-辅助信息完好情况下还有提升空间">1.4 辅助信息完好情况下，还有提升空间</h2>
+<p>在视觉等辅助性信息存在完好的情况下，分离出的语音的信噪比和可读懂度等语音质量仍然存在需要提升的空间。
+在杂乱的现实环境中，分离模型的鲁棒性也是需要考虑的问题</p>
+<h2 id="15-辅助信息不完好的情况下质量偏低">1.5 辅助信息不完好的情况下，质量偏低</h2>
+<p>当视觉等辅助信息不充足或者严重缺失，甚至是完全没有视觉信息的帮助下，利用纯语音分离的总体质量严重偏低，可读懂度和语音的纯净度总体不尽人意。同时利用辅助信息如视觉信息做辅助的语音分离模型，在面对视觉信息不完整的现实情况时，语音分离的性能也会大打折扣。</p>
+<hr>
+<p><strong>参考资料</strong></p></div><div class="article-end"><a href="/thoughts/ai/#speech">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
