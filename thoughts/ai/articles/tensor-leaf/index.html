@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyTorch Tensor 的叶子节点 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/tensor-leaf/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#foundations">← 编程与算法基础</a><div class="eyebrow article-meta">编程与算法基础 · 历史技术笔记</div><h1>PyTorch Tensor 的叶子节点</h1><p class="technical-date">初稿 2021-05-19 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-理顺逻辑">1. 理顺逻辑</a></li><li><a href="#11-元素">1.1. 元素</a></li><li><a href="#12-计算">1.2. 计算</a></li></ol></details><div class="prose technical-prose"><p>讨论叶子节点</p>
+<hr>
+<ul>
+<li><a href="#1-%E7%90%86%E9%A1%BA%E9%80%BB%E8%BE%91">1. 理顺逻辑</a>
+<ul>
+<li><a href="#11-%E5%85%83%E7%B4%A0">1.1. 元素</a></li>
+<li><a href="#12-%E8%AE%A1%E7%AE%97">1.2. 计算</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="1-理顺逻辑">1. 理顺逻辑</h2>
+<h3 id="11-元素">1.1. 元素</h3>
+<p>在pytorch的计算图中，只有两种元素：</p>
+<p><strong>数据（tensor）</strong></p>
+<ol>
+<li>
+<p>叶子节点(leaf node)</p>
+<ul>
+<li>
+<p>叶子节点可以理解成不依赖其他tensor的tensor。</p>
+</li>
+<li>
+<p>在pytorch中，神经网络层中的权值w的tensor均为叶子节点。</p>
+</li>
+<li>
+<p>自己定义的tensor例如a=torch.tensor([1.0])定义的节点是叶子节点。</p>
+</li>
+<li>
+<p>All Tensors that have requires_grad which is False will be leaf Tensors by convention.</p>
+</li>
+<li>
+<p>For Tensors that have requires_grad which is True, they will be leaf Tensors if they were created by the user. This means that they are not the result of an operation and so grad_fn is None.</p>
+</li>
+<li>
+<p>Only leaf Tensors will have their grad populated during a call to backward(). To get grad populated for non-leaf Tensors, you can use retain_grad().</p>
+</li>
+</ul>
+</li>
+<li>
+<p>非叶子节点。</p>
+</li>
+</ol>
+<p><strong>运算</strong></p>
+<pre><code>(1)加减乘除
+(2)开方
+(3)幂指对
+(4)三角函数等可求导运算
+</code></pre>
+<h3 id="12-计算">1.2. 计算</h3>
+<p>使用backward()函数反向传播计算tensor的梯度时，并不计算所有tensor的梯度，而是只计算满足这几个条件的tensor的梯度：</p>
+<pre><code>1.类型为叶子节点
+2.requires_grad=True
+3.依赖该tensor的所有tensor的requires_grad=True。
+</code></pre>
+<hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://zhuanlan.zhihu.com/p/85506092">https://zhuanlan.zhihu.com/p/85506092</a></p></div><div class="article-end"><a href="/thoughts/ai/#foundations">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

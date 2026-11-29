@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python 可迭代对象 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/python-iterables/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#foundations">← 编程与算法基础</a><div class="eyebrow article-meta">编程与算法基础 · 历史技术笔记</div><h1>Python 可迭代对象</h1><p class="technical-date">初稿 2021-07-17 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-iterable">1. Iterable</a></li><li><a href="#2-iterator">2. Iterator</a></li><li><a href="#3-generator">3. Generator</a></li></ol></details><div class="prose technical-prose"><p>简单讨论 Iterable\Iterator\Generator的概念</p>
+<hr>
+<ul>
+<li><a href="#1-iterable">1. Iterable</a></li>
+<li><a href="#2-iterator">2. Iterator</a></li>
+<li><a href="#3-generator">3. Generator</a></li>
+</ul>
+<h2 id="1-iterable">1. Iterable</h2>
+<ol>
+<li>一个可迭代的对象是实现了__iter__()方法的对象</li>
+<li>它要在for循环中使用，就必须满足iter()的调用(即调用这个函数不会出错，能够正确转成一个Iterator对象)</li>
+<li>可以通过已知的可迭代对象来辅助实现我们自定义的可迭代对象。</li>
+<li>一个对象实现了__getitem__()方法可以通过iter()函数转成Iterator，即可以在for循环中使用，但它不是一个可迭代对象(可用isinstance方法检测())</li>
+</ol>
+<h2 id="2-iterator">2. Iterator</h2>
+<p>一个对象实现了__iter__()和__next__()方法，那么它就是一个迭代器对象</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">
+<span style="color:#66d9ef">class</span> <span style="color:#a6e22e">IterObj</span>:
+
+    <span style="color:#66d9ef">def</span> __init__(self):
+        self<span style="color:#f92672">.</span>a <span style="color:#f92672">=</span> [<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">11</span>, <span style="color:#ae81ff">13</span>, <span style="color:#ae81ff">17</span>, <span style="color:#ae81ff">19</span>]
+
+        self<span style="color:#f92672">.</span>n <span style="color:#f92672">=</span> len(self<span style="color:#f92672">.</span>a)
+        self<span style="color:#f92672">.</span>i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+
+    <span style="color:#66d9ef">def</span> __iter__(self):
+        <span style="color:#66d9ef">return</span> iter(self<span style="color:#f92672">.</span>a)
+
+    <span style="color:#66d9ef">def</span> __next__(self):
+        <span style="color:#66d9ef">while</span> self<span style="color:#f92672">.</span>i <span style="color:#f92672">&lt;</span> self<span style="color:#f92672">.</span>n:
+            v <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>a[self<span style="color:#f92672">.</span>i]
+            self<span style="color:#f92672">.</span>i <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+            <span style="color:#66d9ef">return</span> v
+        <span style="color:#66d9ef">else</span>:
+            self<span style="color:#f92672">.</span>i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+            <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">StopIteration</span>()
+
+
+</code></pre></div><p>集合和序列对象是可迭代的但不是迭代器.
+文件对象是迭代器</p>
+<p>一个迭代器(Iterator)对象不仅可以在for循环中使用，还可以通过内置函数next()函数进行调用。 例如</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">it <span style="color:#f92672">=</span> IterObj()
+next(it) <span style="color:#75715e"># 3</span>
+next(it) <span style="color:#75715e"># 5</span>
+
+</code></pre></div><h2 id="3-generator">3. Generator</h2>
+<p>一个生成器既是可迭代的也是迭代器</p>
+<p>定义生成器有两种方式：</p>
+<ol>
+<li>列表生成器</li>
+<li>使用yield定义生成器函数</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#75715e"># 第二种方法</span>
+<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">gen</span>():
+    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">10</span>):
+        <span style="color:#66d9ef">yield</span> i 
+</code></pre></div><p>这里yield的作用就相当于return,这个函数就是顺序地返回[0,10)的之间的自然数，可以通过next()或使用for循环来遍历。
+当程序遇到yield关键字时，这个生成器函数就返回了，直到再次执行了next()函数，它就会从上次函数返回的执行点继续执行，即yield退出时保存了函数执行的位置、变量等信息，再次执行时，就从这个yield退出的地方继续往下执行。
+在Python中利用生成器的这些特点可以实现协程。协程可以理解为一个轻量级的线程，它相对于线程处理高并发场景有很多优势。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">producer</span>(c):
+    n <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+    <span style="color:#66d9ef">while</span> n <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">5</span>:
+        n <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+        print(<span style="color:#e6db74">&#39;producer </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(n))
+        r <span style="color:#f92672">=</span> c<span style="color:#f92672">.</span>send(n)
+        print(<span style="color:#e6db74">&#39;consumer return </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(r))
+
+
+<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">consumer</span>():
+    r <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;&#39;</span>
+    <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+        n <span style="color:#f92672">=</span> <span style="color:#66d9ef">yield</span> r
+        <span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> n:
+            <span style="color:#66d9ef">return</span>
+        print(<span style="color:#e6db74">&#39;consumer </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> &#39;</span><span style="color:#f92672">.</span>format(n))
+        r <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;ok&#39;</span>
+
+
+<span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;__main__&#39;</span>:
+    c <span style="color:#f92672">=</span> consumer()
+    next(c)  <span style="color:#75715e"># 启动consumer</span>
+    producer(c)
+
+
+</code></pre></div><hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://juejin.cn/post/6844903834381189127">https://juejin.cn/post/6844903834381189127</a></p></div><div class="article-end"><a href="/thoughts/ai/#foundations">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

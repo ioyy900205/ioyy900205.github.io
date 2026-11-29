@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>avg_pool2d：二维平均池化 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/avg-pool2d/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#foundations">← 编程与算法基础</a><div class="eyebrow article-meta">编程与算法基础 · 历史技术笔记</div><h1>avg_pool2d：二维平均池化</h1><p class="technical-date">初稿 2021-05-21 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><div class="prose technical-prose"><p>avg——pool2d理解</p>
+<hr>
+
+<h2 id="1-直接上代码">1. 直接上代码</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#f92672">import</span> torch
+<span style="color:#f92672">from</span> torch.nn <span style="color:#f92672">import</span> functional <span style="color:#66d9ef">as</span> F
+
+<span style="color:#75715e"># 1.初始化</span>
+input <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(
+    [
+        [<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>],
+        [<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>],
+        [<span style="color:#ae81ff">0</span>,<span style="color:#ae81ff">0</span>,<span style="color:#ae81ff">0</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>],
+        [<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>,<span style="color:#ae81ff">1</span>]
+        
+    ])<span style="color:#f92672">.</span>unsqueeze(<span style="color:#ae81ff">0</span>)<span style="color:#f92672">.</span>float()
+print(input<span style="color:#f92672">.</span>size())<span style="color:#75715e">#torch.Size([1, 4, 5])</span>
+print(input)
+
+<span style="color:#75715e">#2. avg_pool1d</span>
+<span style="color:#75715e"># m1 = F.avg_pool1d(input,kernel_size=2)</span>
+<span style="color:#75715e"># print(m1)#tensor([[[1.0000, 1.0000],</span>
+<span style="color:#75715e">#          # [1.0000, 1.0000],</span>
+<span style="color:#75715e">#          # [0.0000, 0.5000],</span>
+<span style="color:#75715e">#          # [1.0000, 1.0000]]])</span>
+ 
+<span style="color:#75715e">#3. avg_pool2d</span>
+<span style="color:#75715e"># m = F.avg_pool2d(input,kernel_size=2)#这里是在原矩阵中找出2*2的区域求平均，不够的舍弃，stride=(2,2)</span>
+<span style="color:#75715e"># print(m)#tensor([[[1.0000, 1.0000],</span>
+<span style="color:#75715e">#          # [0.5000, 0.7500]]])</span>
+
+
+m3<span style="color:#f92672">=</span> F<span style="color:#f92672">.</span>avg_pool2d(input,kernel_size<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>,stride<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)<span style="color:#75715e">#这里是在原矩阵中找出2*2的区域求平均，不够的舍弃，stride=(1,1),[1,1,4,5]--&gt;[1,1,3,4]</span>
+print(m3)<span style="color:#75715e">#tensor([[[1.0000, 1.0000, 1.0000, 1.0000],</span>
+         <span style="color:#75715e"># [0.5000, 0.5000, 0.7500, 1.0000],</span>
+         <span style="color:#75715e"># [0.5000, 0.5000, 0.7500, 1.0000]]])</span>
+</code></pre></div><hr>
+<p><strong>参考资料</strong></p></div><div class="article-end"><a href="/thoughts/ai/#foundations">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
