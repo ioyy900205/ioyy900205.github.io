@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>神经网络模型的代码组织（一） · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/model-implementation-1/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#models">← 深度学习与模型机制</a><div class="eyebrow article-meta">深度学习与模型机制 · 历史技术笔记</div><h1>神经网络模型的代码组织（一）</h1><p class="technical-date">初稿 2021-07-08 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><div class="prose technical-prose"><p>如何写模型（一）
+以ResNet为例</p>
+<hr>
+
+<h2 id="1-resnet的构建">1. ResNet的构建</h2>
+<p>以ResNet为例，forward函数中，是前向传播过程，也是计算的核心内容。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">forward</span>(self, x):
+   
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>conv1(x)
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>bn1(x)
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>relu(x)
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>maxpool(x)
+
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>layer1(x)      
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>layer2(x)   
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>layer3(x)  
+        x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>layer4(x)
+  
+
+        <span style="color:#66d9ef">if</span> self<span style="color:#f92672">.</span>include_top:
+            x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>avgpool(x)
+            x <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>flatten(x, <span style="color:#ae81ff">1</span>)
+            x <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>fc(x)
+
+        <span style="color:#66d9ef">return</span> x
+</code></pre></div><p>这里conv1、bn1、relu、maxpool、avgpool、fc都已经在__init__内很直观的定义好了。</p>
+<p>问题就在于layer1-4的构建。那么我们以Restnet50为例，中间4个层每个block都要重复[3, 4, 6, 3]这么多次。e.g.第一层3次, 第二层4次，第三层6次，第四层3次。</p>
+<p>那么可以看一下self.layer1-4是如何定义的。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python">self<span style="color:#f92672">.</span>layer1 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_make_layer(block, <span style="color:#ae81ff">64</span>, blocks_num[<span style="color:#ae81ff">0</span>])
+self<span style="color:#f92672">.</span>layer2 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_make_layer(block, <span style="color:#ae81ff">128</span>, blocks_num[<span style="color:#ae81ff">1</span>], stride<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>)
+self<span style="color:#f92672">.</span>layer3 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_make_layer(block, <span style="color:#ae81ff">256</span>, blocks_num[<span style="color:#ae81ff">2</span>], stride<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>)
+self<span style="color:#f92672">.</span>layer4 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_make_layer(block, <span style="color:#ae81ff">512</span>, blocks_num[<span style="color:#ae81ff">3</span>], stride<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>)    
+</code></pre></div><p>这里是通过self._make_layer()这个方法实现的。接下来，我们看看这个方法。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_make_layer</span>(self, block, channel, block_num, stride<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+        downsample <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>
+        <span style="color:#66d9ef">if</span> stride <span style="color:#f92672">!=</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">or</span> self<span style="color:#f92672">.</span>in_channel <span style="color:#f92672">!=</span> channel <span style="color:#f92672">*</span> block<span style="color:#f92672">.</span>expansion:
+            downsample <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>Sequential(
+                nn<span style="color:#f92672">.</span>Conv2d(self<span style="color:#f92672">.</span>in_channel, channel <span style="color:#f92672">*</span> block<span style="color:#f92672">.</span>expansion, kernel_size<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, stride<span style="color:#f92672">=</span>stride, bias<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>),
+                nn<span style="color:#f92672">.</span>BatchNorm2d(channel <span style="color:#f92672">*</span> block<span style="color:#f92672">.</span>expansion))
+
+        layers <span style="color:#f92672">=</span> []
+        layers<span style="color:#f92672">.</span>append(block(self<span style="color:#f92672">.</span>in_channel,
+                            channel,
+                            downsample<span style="color:#f92672">=</span>downsample,
+                            stride<span style="color:#f92672">=</span>stride,
+                            groups<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>groups,
+                            width_per_group<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>width_per_group))
+        self<span style="color:#f92672">.</span>in_channel <span style="color:#f92672">=</span> channel <span style="color:#f92672">*</span> block<span style="color:#f92672">.</span>expansion
+
+        <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">1</span>, block_num):
+            layers<span style="color:#f92672">.</span>append(block(self<span style="color:#f92672">.</span>in_channel,
+                                channel,
+                                groups<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>groups,
+                                width_per_group<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>width_per_group))
+
+        <span style="color:#66d9ef">return</span> nn<span style="color:#f92672">.</span>Sequential(<span style="color:#f92672">*</span>layers)
+
+</code></pre></div><p>返回的是nn.Sequential(*layers) 。简单来说，即把layers定义为一个列表，列表中传入对应的模块就行。代码中单独对layers[0]进行了定义，其他都是格式化操作。</p>
+<p>这个函数传入了block 分别对应BasicBlock和Bottleneck。这两个模块看起来相对简单，但也是resnet的核心模块。简单来说就是模块堆叠，50及以上都使用的是Bottleneck。</p>
+<hr>
+<p><strong>参考资料</strong></p>
+<p>resnet50 源码</p></div><div class="article-end"><a href="/thoughts/ai/#models">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

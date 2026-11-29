@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MSDNet：动态推理模块 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/msdnet/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#models">← 深度学习与模型机制</a><div class="eyebrow article-meta">深度学习与模型机制 · 历史技术笔记</div><h1>MSDNet：动态推理模块</h1><p class="technical-date">初稿 2021-05-22 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-model">1. model</a></li><li><a href="#2-推理部分">2. 推理部分</a></li><li><a href="#21-实时推理方法">2.1. 实时推理方法</a></li><li><a href="#22-出口分配">2.2. 出口分配</a></li><li><a href="#3-讨论">3. 讨论</a></li></ol></details><div class="prose technical-prose"><p>本文的核心主旨在于：在计算资源限制下对不同的图像进行不同的处理，可以理解成对于简单样本采用简单的方式处理，对于复杂样本则尽可能给其分配资源，以避免不必要的资源浪费节省计算量，并且在这种推理的思想上要实现网络对数据的自动适应。所以本文设计了一个新颖的二维多尺度网络结构，根据不同的资源需求训练了多个分类器，为了最大程度地重用分类器之间的计算，我们将它们作为早期出口并入单个深度卷积神经网络，并通过密集连接将它们互连，该构架在整个网络中同时保持粗略和精细的scale，获得了良好的效果。</p>
+<hr>
+<ul>
+<li><a href="#1-model">1. model</a></li>
+<li><a href="#2-%E6%8E%A8%E7%90%86%E9%83%A8%E5%88%86">2. 推理部分</a>
+<ul>
+<li><a href="#21-%E5%AE%9E%E6%97%B6%E6%8E%A8%E7%90%86%E6%96%B9%E6%B3%95">2.1. 实时推理方法</a></li>
+<li><a href="#22-%E5%87%BA%E5%8F%A3%E5%88%86%E9%85%8D">2.2. 出口分配</a></li>
+</ul>
+</li>
+<li><a href="#3-%E8%AE%A8%E8%AE%BA">3. 讨论</a></li>
+</ul>
+<h2 id="1-model">1. model</h2>
+<p>这里有两个基本模块，一个是第一层的横向传播模块，一个是下采样加横向传播模块。</p>
+<h2 id="2-推理部分">2. 推理部分</h2>
+<h3 id="21-实时推理方法">2.1. 实时推理方法</h3>
+<p>其实就是将每个出口的结果打印出来。</p>
+<p>只不过在推理过程中，考虑了载入数据的时间（大约0.45s），整个batch的推理时间大约是0.6-0.7s&rsquo;s之间。</p>
+<p>程序在最后的地方对每个出口进行了输出</p>
+<ul>
+<li>prec@1 56.632 prec@5 79.942</li>
+<li>prec@1 65.136 prec@5 86.252</li>
+<li>prec@1 68.420 prec@5 88.632</li>
+<li>prec@1 69.770 prec@5 89.418</li>
+<li>prec@1 71.336 prec@5 90.364</li>
+<li></li>
+</ul>
+<h3 id="22-出口分配">2.2. 出口分配</h3>
+<p>这种方式对5个出口进行了样本数量设定（这里设置了40组）。进而可以学习到每个出口的threshold，从而实现了不同出口的退出机制。</p>
+<h2 id="3-讨论">3. 讨论</h2>
+<p>每个出口样本数量设定 是一个超参数。MSDNet所得到的结果目前来看不一定是最好的。</p>
+<p>以下有收获：</p>
+<ul>
+<li>多尺度架构的编程方法。</li>
+<li>网络模型参数和计算量的计算。</li>
+<li>退出机制的学习方法。</li>
+</ul>
+<hr>
+<p><strong>参考资料</strong></p>
+<p>手动debug</p></div><div class="article-end"><a href="/thoughts/ai/#models">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

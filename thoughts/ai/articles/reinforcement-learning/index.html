@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>强化学习基础笔记 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/reinforcement-learning/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#models">← 深度学习与模型机制</a><div class="eyebrow article-meta">深度学习与模型机制 · 历史技术笔记</div><h1>强化学习基础笔记</h1><p class="technical-date">初稿 2021-06-16 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><div class="prose technical-prose"><p>维基百科：</p>
+<p>强化学习（RL）是机器学习的一个领域，涉及软件代理如何在环境中采取行动以最大化一些累积奖励的概念。该问题由于其一般性，在许多其他学科中得到研究，如博弈论，控制理论，运筹学，信息论，基于仿真的优化，多智能体系统，群智能，统计和遗传算法。在运筹学和控制文献中，强化学习被称为近似动态规划或神经动态规划。</p>
+<p>百度：</p>
+<p>强化学习(reinforcement learning)，又称再励学习、评价学习，是一种重要的机器学习方法，在智能控制机器人及分析预测等领域有许多应用。</p>
+<p>但在传统的机器学习分类中没有提到过强化学习，而在连接主义学习中，把学习算法分为三种类型，即非监督学习(unsupervised learning)、监督学习(supervised leaning)和强化学习。</p>
+<hr>
+
+<h2 id="强化学习的主流算法">强化学习的主流算法</h2>
+<p>免模型学习（Model-Free） vs 有模型学习（Model-Based）</p>
+<p>在介绍详细算法之前，我们先来了解一下强化学习算法的2大分类。这2个分类的重要差异是：智能体是否能完整了解或学习到所在环境的模型</p>
+<p>有模型学习（Model-Based）对环境有提前的认知，可以提前考虑规划，但是缺点是如果模型跟真实世界不一致，那么在实际使用场景下会表现的不好。</p>
+<p>免模型学习（Model-Free）放弃了模型学习，在效率上不如前者，但是这种方式更加容易实现，也容易在真实场景下调整到很好的状态。所以免模型学习方法更受欢迎，得到更加广泛的开发和测试。</p>
+<hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://easyai.tech/ai-definition/reinforcement-learning/">https://easyai.tech/ai-definition/reinforcement-learning/</a></p></div><div class="article-end"><a href="/thoughts/ai/#models">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

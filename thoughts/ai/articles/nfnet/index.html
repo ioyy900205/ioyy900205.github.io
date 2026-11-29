@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFNet：无归一化网络论文阅读 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/nfnet/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#models">← 深度学习与模型机制</a><div class="eyebrow article-meta">深度学习与模型机制 · 历史技术笔记</div><h1>NFNet：无归一化网络论文阅读</h1><p class="technical-date">初稿 2021-05-18 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-摘要">1. 摘要</a></li><li><a href="#2-引言">2. 引言</a></li><li><a href="#3-understanding-batch-normalization">3. Understanding Batch Normalization</a></li><li><a href="#4-towards-removing-batch-normalization">4. Towards Removing Batch Normalization</a></li><li><a href="#5-agc自适应梯度裁剪模块">5. AGC（自适应梯度裁剪模块）</a></li><li><a href="#51-解释">5.1. 解释</a></li><li><a href="#52-消融实验">5.2. 消融实验</a></li><li><a href="#6-normalizer-free-architectures-with-improved-accuracy-and-training-speed">6. Normalizer-Free Architectures with Improved Accuracy and Training Speed</a></li><li><a href="#7-实验">7. 实验</a></li><li><a href="#71-evaluating-nfnets-on-imagenet">7.1. Evaluating NFNets on ImageNet</a></li><li><a href="#8-结论">8. 结论</a></li></ol></details><div class="prose technical-prose"><p>Title：High-Performance Large-Scale Image Recognition Without Normalization</p>
+<p>Time: [v1] Thu, 11 Feb 2021 18:23:20 UTC (241 KB)</p>
+<p>link：https://arxiv.org/abs/2102.06171</p>
+<p>github: <a href="https://github.com/deepmind/deepmind-research/tree/master/nfnets">https://github.com/deepmind/deepmind-research/tree/master/nfnets</a></p>
+<hr>
+<p>NFNet（Normalizer-Free ResNets）是DeepMind提出了一种不需要Batch Normalization的基于ResNet的网络结构，其核心为一种AGC（adaptive gradient clipping technique，自适应梯度裁剪）技术。如下图所示，最小的NFNet版本达到了EfficientNet-B7的准确率，并且训练速度快了8.7倍，最大版本的模型实现了新的SOTA效果。</p>
+<hr>
+<h2 id="1-摘要">1. 摘要</h2>
+<p>批量归一化是大多数图像分类模型的一个关键组成部分，但它有许多不理想的特性，源于它对批量大小和例子之间的相互作用的依赖。尽管最近的工作已经成功地训练了没有归一化层的深度ResNets，但这些模型并不符合最好的批量归一化网络的测试精度，而且对于大的学习率或强大的数据增量来说往往是不稳定的。在这项工作中，我们开发了一种自适应梯度剪裁技术，克服了这些不稳定性，并设计了一类明显改进的无归一化网络。我们较小的模型与EfficientNet-B7在ImageNet上的测试精度相匹配，同时训练速度快了8.7倍，而我们最大的模型达到了86.5%的最新顶级精度。此外，在对3亿张标记图像的数据集进行大规模预训练后，在ImageNet上进行微调时，无规范化模型的性能明显优于它们的批量规范化模型，我们最好的模型获得了89.2%的准确性。</p>
+<h2 id="2-引言">2. 引言</h2>
+<p>最近计算机视觉领域的绝大多数模型都是深度残差网络的变种（He等人，2016b;a），通过批量规范化训练（Ioffe &amp; Szegedy，2015）。这两个架构创新的结合使从业者能够训练出更深的网络，在训练集和测试集上都能达到更高的精度。批量归一化还可以平滑损失景观（Santurkar等人，2018），这使得在更大的学习率和更大的批次规模下进行稳定的训练（Bjorck等人，2018；De &amp; Smith，2020），而且它可以产生正则化效应（Hoffer等人，2017；Luo等人，2018）。</p>
+<p>然而，批量规范化有三个重要的实际缺点。首先，它是一个令人惊讶的昂贵的计算基元，会产生内存开销（Rota Bulo`等人，2018），并大大增加了在一些网络中评估梯度所需的时间（Gitman &amp; Ginsburg, 2017）。第二，它引入了模型在训练期间和推理时间的行为之间的差异（Summers &amp; Dinneen，2019；Singh &amp; Shrivastava，2019），引入了必须调整的隐藏超参数。第三，也是最重要的一点，批量规范化打破了minibatch中训练实例之间的独立性。</p>
+<p>这第三个属性有一系列的负面后果。例如，从业者发现，采用BN的网络往往难以在不同的硬件上精确复制，BN往往是导致微妙的实施错误的原因，特别是在分布式训练期间（Pham等人，2019）。此外，批处理归一化不能用于某些任务，因为批处理中的训练实例之间的互动使网络能够 &ldquo;欺骗 &ldquo;某些损失函数。例如，批量归一化需要特别注意防止一些对比学习算法中的信息泄露（Chen等人，2020；He等人，2020）。这也是序列建模任务的一个主要问题，这促使语言模型采用替代的规范化器（Ba等人，2016；Vaswani等人，2017）。如果在训练过程中，批量归一化的网络有很大的方差，那么批量归一化网络的性能也会下降（Shen等人，2020）。最后，批量归一化的性能对批量大小很敏感，当批量大小太小时，批量归一化网络的性能很差（Hoffer等人，2017；Ioffe，2017；Wu &amp; He，2018），这限制了我们在有限硬件上可以训练的最大模型大小。我们在附录B中阐述了与批量归一化相关的挑战。</p>
+<p>因此，尽管BN使深度学习社区近年来取得了实质性的进展，但我们预计从长远来看，它可能会阻碍进展。我们认为社区应该寻求确定一个简单的替代方案，以实现有竞争力的测试精度，并可用于广泛的任务。虽然已经提出了一些替代的规范化器（Ba等人，2016；Wu &amp; He，2018；Huang等人，2020），但这些替代物往往实现了较差的测试精度，并引入了自己的缺点，如推理时的额外计算成本。幸运的是，近年来出现了两个有前途的研究主题。第一个是研究训练期间BN的好处的来源（Balduzzi等人，2017；Santurkar等人，2018；Bjorck等人，2018；Luo等人，2018；Yang等人，2019；Jacot等人。2019年；De &amp; Smith，2020年），而第二种方法是在没有归一化层的情况下将深度ResNets训练到有竞争力的精度（Hanin &amp; Rolnick，2018；Zhang等人，2019a；De &amp; Smith，2020；Shao等人，2020；Brock等人，2021）。</p>
+<p><img loading="lazy" decoding="async" src="https://n.sinaimg.cn/spider2021213/314/w622h492/20210213/2ea1-kiweitw9010711.png" alt=""></p>
+<p>图1</p>
+<p>许多这些工作的一个关键主题是，通过抑制剩余分支上的隐性激活的规模，可以在没有规范化的情况下训练非常深的ResNets。实现这一目标的最简单方法是在每个残差分支的末端引入一个可学习的标量，初始化为零（Goyal等人，2017；Zhang等人，2019a；De &amp; Smith，2020；Bachlechner等人，2020）。然而仅靠这一招还不足以在具有挑战性的基准上获得有竞争力的测试精度。另一项工作表明，ReLU激活引入了一个 &ldquo;平均转移&rdquo;，这导致不同训练实例的隐藏激活随着网络深度的增加而变得越来越相关（Huang等人，2017；Jacot等人，2019）。在最近的一项工作中，Brock等人（2021）引入了 &ldquo;无正则化 &ldquo;的ResNets，它在初始化时抑制了残余分支，并应用Scaled Weight Standardization（Qiao等人，2019）来消除平均移动。通过额外的正则化，这些未正则化的网络在ImageNet（Russakovsky等人，2015）上与批量正则化的ResNets（He等人，2016a）的性能相匹配，但它们在大批量时并不稳定，也不符合EfficientNets（Tan &amp; Le，2019）的性能，即目前的技术状态（Gong等人，2020）。本文在这一工作思路的基础上，试图解决这些核心限制。我们的主要贡献如下:</p>
+<ul>
+<li>我们提出了自适应梯度剪裁（AGC），它根据梯度规范与参数规范的单位时间比值来剪裁梯度，我们证明AGC允许我们用更大的批次规模和更强的数据增强来训练无规范化网络。</li>
+<li>我们设计了一个无规范化网络系列，称为NFNets，它在ImageNet上为一系列的训练延迟设定了新的最先进的验证精度（见图1）。我们的NFNet-F1模型实现了与EfficientNet-B7相似的准确率，同时训练速度快了8.7倍，我们最大的模型在没有额外数据的情况下创造了新的整体技术水平，即86.5%的最高准确率。</li>
+<li>我们表明，在ImageNet上进行微调时，NFNets的验证准确率大大高于批量归一化网络，此前我们在一个由3亿张标记的图像组成的大型私有数据集上进行了预训练。我们最好的模型在微调后达到了89.2%的最高一级。</li>
+</ul>
+<p>本文的结构如下。我们在第2节中讨论了批量规范化的好处，并在第3节中讨论了最近寻求在没有规范化的情况下训练ResNets的工作。我们在第4节中介绍了AGC，并在第5节中描述了我们如何开发新的最先进的架构。最后，我们在第6节中介绍了我们的实验结果。</p>
+<h2 id="3-understanding-batch-normalization">3. Understanding Batch Normalization</h2>
+<p>为了在没有归一化的情况下训练网络，使其达到有竞争力的精度，我们必须了解训练过程中批量归一化带来的好处，并确定替代策略来恢复这些好处。在这里，我们列出了先前工作中发现的四个主要好处。</p>
+<p>（1）批量规范化降低了剩余分支的规模。
+跳过连接（Srivastava等人，2015；He等人，2016b;a）和批量归一化（Ioffe &amp; Szegedy，2015）的结合使我们能够训练具有数千层的明显更深的网络（张等人，2019a）。这种好处是由于批量归一化，当放在残余分支上时（典型的），在初始化时减少了残余分支上的隐藏激活的规模（De &amp; Smith，2020）。这使信号偏向于跳过路径，这确保了网络在训练早期具有良好的梯度，从而实现高效的优化（Balduzzi等人，2017；Hanin &amp; Rolnick，2018；Yang等人，2019）。</p>
+<p>（2）批量归一化消除了平均偏移。像ReLU或GELU（Hendrycks &amp; Gimpel，2016）这样的激活函数，不是反对称的，具有非零的平均激活。因此，即使输入特征之间的内积接近于零，紧接着非线性之后的独立训练实例的激活量之间的内积通常是大的和正的。这个问题随着网络深度的增加而加剧，并在任何单一通道上的不同训练实例的激活中引入了与网络深度成正比的 &ldquo;平均偏移&rdquo;（De &amp; Smith，2020），这可能导致深度网络在初始化时对所有训练实例预测相同的标签（Jacot等人，2019）。批量归一化使
+确保每个通道的平均激活度在当前批次中为零，消除平均偏移（Brock等人，2021）。</p>
+<p>（3）批量归一化具有正则化效应：人们普遍认为，批量归一化也可以作为一个正则化器，提高测试集的准确性，因为批量统计中的噪声是在训练数据的一个子集上计算的（Luo等人，2018）。与这一观点一致，批量归一化网络的测试精度通常可以通过调整批量大小，或在分布式训练中使用鬼魂批量归一化来提高（Hoffer等人，2017）。</p>
+<p>（4）批量归一化允许高效的大批量训练。批量归一化可以平滑损失景象（Santurkar等人，2018），这增加了最大的稳定学习率（Bjorck等人，2018）。虽然当批次规模较小时，这一特性并没有实际的好处（De &amp; Smith，2020），但如果希望以大批次规模进行有效的训练，以较大的学习率进行训练的能力是至关重要的。虽然大批量训练不能在固定的历时预算内实现更高的测试精度（Smith等人，2020年），但它确实能在更少的参数更新中实现给定的测试精度，在多个设备上并行训练时显著提高训练速度（Goyal等人，2017年）。</p>
+<h2 id="4-towards-removing-batch-normalization">4. Towards Removing Batch Normalization</h2>
+<p>许多作者试图通过恢复上述批量归一化的一个或多个好处，在没有归一化的情况下将深度ResNets训练到具有竞争力的精度。这些工作中的大多数在初始化时抑制了剩余分支上的激活规模，方法是引入小常数或可学习的标量（Hanin &amp; Rolnick, 2018; Zhang等人，2019a; De &amp; Smith, 2020; Shao等人，2020）。此外，Zhang等人（2019a）和De &amp; Smith（2020）观察到，非正则化ResNets的性能可以通过额外的正则化来提高。然而，仅恢复批量正则化的这两个好处并不足以在具有挑战性的基准上获得有竞争力的测试准确率（De &amp; Smith，2020）。</p>
+<p>在这项工作中，我们采用并建立在 &ldquo;无正则化的ResNets&rdquo;（NF-ResNets）（Brock等人，2021），这是一类预激活的ResNets（He等人，2016a），可以在没有规范化层的情况下训练出有竞争力的训练和测试精度。NF-ResNets采用了形式为$$h_{i+1}=h_i+αf_i(h_i/β_i)$$的残差块，其中$h_i$表示第i个残差块的输入，$$f_i$$表示由第i个残差分支计算的函数。函数$f_i$在初始化时被参数化为保方差，这样Var(fi(z))=Var(z)，对所有i而言。标量α规定了每个残余块后激活方差增加的速度（初始化时），通常被设置为一个小值，如α=0.2。标量βi是通过预测第i个残余块的输入的标准差来确定的，βi=pVar(hi)，其中Var(hi+1)=Var(hi)+α2，除了过渡块（发生空间降采样），对于过渡块，跳过路径操作降尺度的输入（hi/βi），并且预期方差在过渡块后被重置为hi+1=1+α2。Squeezeexcite层（Hu等人，2018）的输出被乘以2的系数。根据经验，Brock等人（2021）发现，在每个残差分支的末端包括一个初始化为零的可学习标量（&lsquo;SkipInit&rsquo;（De &amp; Smith，2020））也是有益的。</p>
+<h2 id="5-agc自适应梯度裁剪模块">5. AGC（自适应梯度裁剪模块）</h2>
+<h3 id="51-解释">5.1. 解释</h3>
+<p>为了将NF-ResNets扩展到更大的批次规模，我们探索了一系列梯度剪裁策略（Pascanu等人，2013）。梯度剪裁经常被用于语言建模，最近的研究表明，与梯度下降相比，它允许以更大的学习率进行训练从而加速收敛。这对于条件差的损失景观或大批量训练时尤其重要，因为在这些情况下，最佳学习率受到最大稳定学习率的限制（Smith等人，2020）。因此，我们假设梯度剪裁应该有助于将NF-ResNets有效地扩展到大批量的设置。</p>
+<p>这里我查询了一下梯度裁剪的概念，其实挺简单，就是限制梯度的范围。</p>
+<p>那么自适应梯度裁剪是啥呢，在原来的理解上，其实就是梯度G的值的大小。然而，这里考虑到模型的不同，所以采用G/W进行判断比较合适，这里W是模型权重。</p>
+<p>AGC与最近研究 &ldquo;规范化优化器 &ldquo;的一系列工作密切相关（You等人，2017；Bernstein等人，2020；You等人，2019），它们通过选择与梯度规范成反比的自适应学习速率来忽略梯度的规模。特别是You等人（2017）提出了LARS，这是一个动量变体，它将参数更新的规范设定为参数规范的固定比例，完全忽略了梯度的大小。AGC可以被解释为归一化优化器的放松，它根据参数规范施加最大更新尺寸，但不同时对更新尺寸施加下限或忽略梯度大小。尽管我们也能用LARS在高批次规模下稳定地训练，但我们发现这样做会降低性能。</p>
+<h3 id="52-消融实验">5.2. 消融实验</h3>
+<p><img loading="lazy" decoding="async" src="https://github.com/ioyy900205/ioyy900205.github.io/raw/main/post/images/bb54d6606a4a72fcc26c5c7ddbb9e05c854bdedb8cd3f22b664f8f82dedc7420.png" alt="图 1"></p>
+<p>我们现在提出了一系列旨在测试AGC的功效的消融。我们对ImageNet上的预激活NF-ResNet-50和NF-ResNet-200进行了实验，使用SGD与Nesterov&rsquo;s Momentum在256和4096之间的批次大小范围内训练了90个epochs。与Goyal等人（2017）一样，我们在批次大小为256的情况下使用0.1的基础学习率，该学习率与批次大小呈线性比例。我们考虑λ值的范围[0.01, 0.02, 0.04, 0.08, 0.16]。</p>
+<p>在图(a)中，我们将批量规范化的ResNets与带有和不带有AGC的NF-ResNets进行比较。我们显示了每个批次大小的最佳剪切阈值λ的测试精度。我们发现，AGC有助于将NF-ResNets扩展到大批量规模，同时在ResNet50和ResNet200上保持与批量规范化网络相当或更好的性能。正如预期的那样，当批量大小较小时，使用AGC的好处较小。</p>
+<p>图（b）是在ResNet50上，不同的剪切阈值λ在不同的批处理规模下的表现。我们看到，较小（较强）的削除阈值是在较高的批次规模下实现稳定的必要条件。
+我们在附录D中提供了额外的消融细节。</p>
+<p>接下来，我们研究AGC是否对所有层都有利。使用批次大小4096和削波阈值λ=0.01，我们从第一卷积、最后的线性层和任何给定的剩余阶段集合中的每个块的不同组合中去除AGC。例如，一个实验可以去除线性层中的削波和第二和第四阶段的所有块。出现了两个关键的趋势：第一，不剪掉最后的线性层总是更好。第二，通常可以在不剪切初始卷积的情况下进行稳定的训练，但是在批处理量为4096，默认学习率为1.6的情况下进行训练时，必须剪切所有四个阶段的权重以达到稳定。在本文的其余部分（以及图2中的消融），除了最后的线性层，我们对每一层都应用AGC。</p>
+<h2 id="6-normalizer-free-architectures-with-improved-accuracy-and-training-speed">6. Normalizer-Free Architectures with Improved Accuracy and Training Speed</h2>
+<p>在上一节中，我们介绍了AGC，一种梯度剪裁方法，它允许我们在大批量和强数据增强的情况下有效地训练。有了这种技术，我们现在要设计具有最先进的准确性和训练速度的无规范化架构。</p>
+<p>目前关于图像分类的技术水平一般由EfficientNet系列模型（Tan &amp; Le, 2019）掌握，这些模型基于倒瓶颈块的变体（Sandler等人，2018），其骨架和模型扩展策略来自神经架构搜索。这些模型经过优化，在最小化参数和FLOP数的同时，最大限度地提高了测试精度，但其低理论计算复杂度并没有转化为现代加速器上的训练速度提高。尽管FLOPS比ResNet-50少10倍，但EffNet-B0在GPU或TPU上训练时具有类似的训练延迟和最终性能。</p>
+<h2 id="7-实验">7. 实验</h2>
+<h3 id="71-evaluating-nfnets-on-imagenet">7.1. Evaluating NFNets on ImageNet</h3>
+<h2 id="8-结论">8. 结论</h2>
+<p>我们首次表明，在没有归一化层的情况下训练的图像识别模型，不仅可以与大规模数据集上最好的批量归一化模型的分类精度相媲美，而且还大大超过它们，同时训练速度仍然较快。为了实现这一目标，我们引入了自适应梯度剪裁，这是一种简单的剪裁算法，可以稳定大批量训练，并使我们能够通过强大的数据增量来优化未归一化的网络。利用这一技术和简单的架构设计原则，我们开发了一系列模型，这些模型在ImageNet上达到了最先进的性能，不需要额外的数据，同时比其他竞争者的训练速度快很多。我们还表明，与批量规范化的模型相比，无规范化的模型更适合在非常大规模的数据集上进行预训练后进行微调。</p>
+<hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://finance.sina.com.cn/tech/2021-02-13/doc-ikftpnny6608822.shtml">https://finance.sina.com.cn/tech/2021-02-13/doc-ikftpnny6608822.shtml</a>
+<a href="https://blog.csdn.net/zhouchen1998/article/details/113824617">https://blog.csdn.net/zhouchen1998/article/details/113824617</a></p></div><div class="article-end"><a href="/thoughts/ai/#models">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noisy Student 训练方法 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/noisy-student/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#models">← 深度学习与模型机制</a><div class="eyebrow article-meta">深度学习与模型机制 · 历史技术笔记</div><h1>Noisy Student 训练方法</h1><p class="technical-date">初稿 2021-06-04 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-数据集简介">1. 数据集简介</a></li><li><a href="#2-2self-training-方法">2. 2.Self-training 方法</a></li><li><a href="#3-noisy-student">3. Noisy Student</a></li></ol></details><div class="prose technical-prose"><p>想要提高模型的精度和鲁棒性，尝试考虑使用无标注数据！</p>
+<p>实际在普通的 ImageNet 数据集上，近年来的模型不断在刷新 Top-1 识别率，幅度不高，趋近于饱和，但是该模型在一些鲁棒性测试数据集上的提高确实惊人的。</p>
+<p>论文地址：https://arxiv.org/pdf/1911.04252.pdf</p>
+<hr>
+<ul>
+<li><a href="#1-%E6%95%B0%E6%8D%AE%E9%9B%86%E7%AE%80%E4%BB%8B">1. 数据集简介</a></li>
+<li><a href="#2-2self-training-%E6%96%B9%E6%B3%95">2. 2.Self-training 方法</a></li>
+<li><a href="#3-noisy-student">3. Noisy Student</a></li>
+</ul>
+<h2 id="1-数据集简介">1. 数据集简介</h2>
+<p>mage-A/C/P 是三种不同的鲁棒性测试数据集。</p>
+<p>Image-A: A 是 Adversarial，对抗的意思。从真实世界搜集了 7500 张未经修改、完全自然生成的图片作为对抗样本测试常规 ImageNet 下训练的模型鲁棒性，以 DenseNet-121 为例，其测试准确率仅为 2%，准确率下降了约 90%，由此可知该数据集的难度。</p>
+<p><img loading="lazy" decoding="async" src="https://img-blog.csdnimg.cn/20191116170511322.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3dlaXhpbl8zNzE3OTc0NA==,size_16,color_FFFFFF,t_70" alt=""></p>
+<p>其中红色的是标签是 ResNet-50 模型给出的，黑色的标签是实际真实标签，而且以很高的信任度识别错误，要注意虽然这些样本是对抗样本，但都是来自真实世界未加对抗调整的自然图片。</p>
+<p>Image-C/P：C 是 Corruption 腐蚀、污染的意思，即在图片中引入 75 种不同的噪音形式，测试模型的抗击能力。</p>
+<p><img loading="lazy" decoding="async" src="https://img-blog.csdnimg.cn/2019111617054279.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3dlaXhpbl8zNzE3OTc0NA==,size_16,color_FFFFFF,t_70" alt=""></p>
+<p>这里给出 15 种不同类型的算法干扰，如引入噪声，模糊处理，模仿天气因素干扰以及基于色彩空间数字化干扰等；P 是 Perturbations 扰动的意思，它与 C 差不多，但是会在一个连续的时间步内连续对一个干净的原始图像做处理，且每一次处理都是微小的扰动，比如平移像素点，旋转，缩放以及 C 中使用的干扰模糊等扰动。</p>
+<h2 id="2-2self-training-方法">2. 2.Self-training 方法</h2>
+<p>Self-training是最简单的半监督方法之一，其主要思想是找到一种方法，用未标记的数据集来扩充已标记的数据集。算法流程如下：</p>
+<p>（1）首先，利用已标记的数据来训练一个好的模型，然后使用这个模型对未标记的数据进行标记。</p>
+<p>（2）然后，进行伪标签的生成，因为我们知道，已训练好的模型对未标记数据的所有预测都不可能都是好的，因此对于经典的Self-training，通常是使用分数阈值过滤部分预测，以选择出未标记数据的预测标签的一个子集。</p>
+<p>（3）其次，将生成的伪标签与原始的标记数据相结合，并在合并后数据上进行联合训练。</p>
+<p>（4）整个过程可以重复n次，直到达到收敛。</p>
+<h2 id="3-noisy-student">3. Noisy Student</h2>
+<p>Self-training是利用未标记数据的好方法。但这篇来自Google的文章却强调了Noisy Student。怎么回事？它与经典方法有什么不同吗？</p>
+<p>Noisy Student的作者发现，要使这种方法发挥作用，student model在训练过程中应加噪声，如dropout, stochastic depth andaugmentation等。而teacher model在产生伪标签时不应加噪声。因为Noisy 是整个算法的一个重要部分，所以他们称之为“Noisy Student”。</p>
+<p>Noisy Student与经典的自学习算法相似，但主要区别在于使用不同的方法给学生增加噪音。需要注意的是，当生成伪标签时，教师并没有被噪声干扰。</p>
+<p>除了噪音，还有两点对Noisy Student来说很重要。</p>
+<p>（1）尽管教师和学生的结构可以相同，但学生模型的容量应该更高。为什么？因为它必须适合一个更大的数据集（标签和伪标签）。因此，学生模型必须大于教师模型。</p>
+<p>（2）平衡数据：作者发现，当每个类的未标记图像数量相同时，学生模型效果良好。</p>
+<p><img loading="lazy" decoding="async" src="https://pic4.zhimg.com/v2-d8ce9de0b6d27038c8d68260707dfd33_r.jpg" alt=""></p>
+<hr>
+<p><strong>参考资料</strong></p>
+<p><a href="https://blog.csdn.net/weixin_37179744/article/details/103100544">https://blog.csdn.net/weixin_37179744/article/details/103100544</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/164597142">https://zhuanlan.zhihu.com/p/164597142</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/107901537">https://zhuanlan.zhihu.com/p/107901537</a></p></div><div class="article-end"><a href="/thoughts/ai/#models">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
