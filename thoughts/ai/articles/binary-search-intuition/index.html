@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分查找的直观理解 · 思考的痕迹</title><link rel="canonical" href="https://ioyy900205.github.io/thoughts/ai/articles/binary-search-intuition/"><link rel="stylesheet" href="/thoughts/style.css?v=4"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><header class="top"><div class="top-inner"><a class="brand" href="/">思考的痕迹<span>TRACES OF THOUGHT</span></a><nav aria-label="主导航"><a href="/thoughts/thoughts/">随笔</a><a href="/thoughts/reading/">阅读</a><a href="/thoughts/research/">研究</a><a href="/thoughts/business/">商业</a><a href="/thoughts/ai/" aria-current="page">AI 技术</a><a href="/thoughts/about/">关于</a></nav></div></header><main class="wrap"><article class="article technical-article"><a class="back" href="/thoughts/ai/#foundations">← 编程与算法基础</a><div class="eyebrow article-meta">编程与算法基础 · 历史技术笔记</div><h1>二分查找的直观理解</h1><p class="technical-date">初稿 2021-08-24 · 2026-11-29 整理</p><aside class="archive-notice">保留早期学习记录；本次整理标题、正文排版，未逐项复核原始实验、译文及代码版本。</aside><details class="article-toc" open><summary>文章目录</summary><ol><li><a href="#1-查找第个值等于给定值的元素">1. 查找第⼀个值等于给定值的元素</a></li><li><a href="#2-查找最后个值等于给定值的元素">2. 查找最后⼀个值等于给定值的元素</a></li><li><a href="#3-查找第个于等于给定值的元素">3. 查找第⼀个⼤于等于给定值的元素</a></li><li><a href="#4-查找最后个于等于给定值的元素">4. 查找最后⼀个⼩于等于给定值的元素</a></li></ol></details><div class="prose technical-prose"><p>本文介绍四种二分查找：</p>
+<ol>
+<li>查找第⼀个值等于给定值的元素</li>
+<li>查找最后⼀个值等于给定值的元素</li>
+<li>查找第⼀个⼤于等于给定值的元素</li>
+<li>查找最后⼀个⼩于等于给定值的元素</li>
+</ol>
+<hr>
+<ul>
+<li><a href="#1-%E6%9F%A5%E6%89%BE%E7%AC%AC%E4%B8%AA%E5%80%BC%E7%AD%89%E4%BA%8E%E7%BB%99%E5%AE%9A%E5%80%BC%E7%9A%84%E5%85%83%E7%B4%A0">1. 查找第⼀个值等于给定值的元素</a></li>
+<li><a href="#2-%E6%9F%A5%E6%89%BE%E6%9C%80%E5%90%8E%E4%B8%AA%E5%80%BC%E7%AD%89%E4%BA%8E%E7%BB%99%E5%AE%9A%E5%80%BC%E7%9A%84%E5%85%83%E7%B4%A0">2. 查找最后⼀个值等于给定值的元素</a></li>
+<li><a href="#3-%E6%9F%A5%E6%89%BE%E7%AC%AC%E4%B8%AA%E4%BA%8E%E7%AD%89%E4%BA%8E%E7%BB%99%E5%AE%9A%E5%80%BC%E7%9A%84%E5%85%83%E7%B4%A0">3. 查找第⼀个⼤于等于给定值的元素</a></li>
+<li><a href="#4-%E6%9F%A5%E6%89%BE%E6%9C%80%E5%90%8E%E4%B8%AA%E4%BA%8E%E7%AD%89%E4%BA%8E%E7%BB%99%E5%AE%9A%E5%80%BC%E7%9A%84%E5%85%83%E7%B4%A0">4. 查找最后⼀个⼩于等于给定值的元素</a></li>
+<li><a href="#2-%E5%AF%B9%E4%BA%8Eamidvalue%E5%A6%82%E6%9E%9Cmid--len--1-%E6%88%96%E8%80%85-mid-%E5%90%8E%E9%9D%A2%E7%9A%84%E5%80%BC-%E5%A4%A7%E4%BA%8E-value-%E5%88%99%E8%BF%94%E5%9B%9Emid-%E5%90%A6%E5%88%99-mid1high">2. 对于a[mid]&lt;=value，如果mid = len -1 或者 mid 后面的值 大于 value 则返回mid ,否则 mid+1:high</a></li>
+</ul>
+<h2 id="1-查找第个值等于给定值的元素">1. 查找第⼀个值等于给定值的元素</h2>
+<p>a[mid]跟要查找的value的⼤⼩关系有三种情况：⼤于、⼩于、等于。</p>
+<pre><code>1.  对于a[mid]&gt;value的情况，我们需要更新high= mid-1。
+
+2.  对于a[mid]&lt;value的情况，我们需要更新 low=mid+1。
+
+3.  那当a[mid]=value的时候， 我们就需要确认⼀下这个a[mid]是不是第⼀个值等于给定值的元素。
+
+    3.1 如果mid等于0，那这个元素已经是数组的第⼀个元素，那它肯定是我们要 找的；
+    
+    3.2 如果mid不等于0，但a[mid]的前⼀个元素a[mid-1]不等于value，那也说明a[mid]就是我们要 找的第⼀个值等于给定值的元素。 
+
+    3.3 如果经过检查之后发现a[mid]前⾯的⼀个元素a[mid-1]也等于value，那说明此时的a[mid]肯定不是我 们要查找的第⼀个值等于给定值的元素。那我们就更新high=mid-1，因为要找的元素肯定出现在 [low, mid-1]之间。
+</code></pre>
+<h2 id="2-查找最后个值等于给定值的元素">2. 查找最后⼀个值等于给定值的元素</h2>
+<pre><code>1.  对于a[mid]&gt;value的情况，我们需要更新high= mid-1。
+
+2.  对于a[mid]&lt;value的情况，我们需要更新 low=mid+1。
+
+3.  那当a[mid]=value的时候， 我们就需要确认⼀下这个a[mid]是不是最后一个等于给定值的元素。
+
+    3.1 如果mid = len(nums)-1，那么这个元素已经数组最后一个元素，那它肯定是需要找的。
+
+    3.2 如果mid ！= len(nums)-1 。但是 nus[mid] != nums[mid+1]说明 nums[mid]也是需要找的最后一个元素。
+
+    3.3 如果经过检查之后发现a[mid]后⾯的⼀个元素a[mid+1]也等于value，那说明此时的a[mid]肯定不是我们要查找的第⼀个值等于给定值的元素。那我们就更新low=mid+1，因为要找的元素肯定出现在 [mid+1, high]之间。
+</code></pre>
+<h2 id="3-查找第个于等于给定值的元素">3. 查找第⼀个⼤于等于给定值的元素</h2>
+<pre><code>1. 对于a[mid]&lt;value的情况，我们需要更新low = mid+1。
+2. 对于a[mid]&gt;=value的情况，如果mid=0 或者 mid 前面位置的值小于value 则返回mid，否则 low:mid-1
+</code></pre>
+<h2 id="4-查找最后个于等于给定值的元素">4. 查找最后⼀个⼩于等于给定值的元素</h2>
+<ol>
+<li>对于a[mid]&gt;value，high = mid - 1</li>
+<li>对于a[mid]&lt;=value，如果mid = len -1 或者 mid 后面的值 大于 value 则返回mid ,否则 mid+1:high</li>
+</ol>
+<hr>
+<p><strong>参考资料</strong></p>
+<p>《算法与数据结构之美》</p></div><div class="article-end"><a href="/thoughts/ai/#foundations">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>保持好奇，允许修正。</span><span class="foot-en">A notebook in progress.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a></div></footer></body></html>
