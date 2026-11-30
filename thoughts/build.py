@@ -277,7 +277,7 @@ about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' 
          '<h2>论文</h2><p><strong>' + PAPER['short'] + '：' + e(PAPER['title']) + '</strong><br>' + PAPER['venue'] +
          '，第一作者 · ' + ' · '.join('<a href="' + u + '">' + t + '</a>' for t, u in PAPER['links']) + '</p>'
          '<h2>教育</h2><ul><li>博士，华北电力大学，2017</li><li>学士，武汉大学 / 武汉理工大学（双学位），2012</li></ul>'
-         '<h2>荣誉</h2><ul><li>国家奖学金</li><li>Distinguished Graduate Scholarship</li><li>ICONE-22 Best Paper Award</li></ul>'
+         '<h2>荣誉</h2><ul><li>国家奖学金</li><li>优秀博士</li><li>优秀研究生</li><li>研究生特等奖学金</li><li>第 22 届国际核工程大会（ICONE-22，捷克布拉格，2014）最佳海报奖</li></ul>'
          '<h2>联系</h2><p>代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' + ISSUES +
          '">公开讨论区</a>留言。</p>'
          '<h2>关于这个网站</h2><p>研究和技术笔记记录做过的事；随想记录还没想清楚的问题，并希望多年后回看，仍能辨认自己曾经相信什么，'
