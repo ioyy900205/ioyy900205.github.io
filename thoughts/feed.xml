@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>liuliang</title><link>https://ioyy900205.github.io/</link><description>Speech Front-End &amp; Audio AI Researcher · 语音前端与音频 AI 研究者</description><language>zh-CN</language><item><title>当 AI 拉高所有人的能力下限</title><link>https://ioyy900205.github.io/thoughts/notes/ai-and-thinking/</link><guid>https://ioyy900205.github.io/thoughts/notes/ai-and-thinking/</guid><description>知识的获取成本下降之后，什么才是真正的认知壁垒？
+<rss version="2.0"><channel><title>liuliang</title><link>https://ioyy900205.github.io/</link><description>Speech Front-End &amp; Audio AI Researcher · 语音前端与音频 AI 研究者</description><language>zh-CN</language><item><title>人类的偏好并不总是甜的</title><link>https://ioyy900205.github.io/thoughts/notes/taste-and-preference/</link><guid>https://ioyy900205.github.io/thoughts/notes/taste-and-preference/</guid><description>从咖啡、辣味、《霸王别姬》到 BLG 夺冠：人为什么会主动选择不那么舒服的体验。
+
+## 01 我观察到了什么
+
+人们天生喜欢甜，却也会主动去找苦和辣，甚至专门挑让自己难过的电影来看。
+
+我自己就是这样：喜欢喝咖啡，喜欢吃辣；健身累完之后，整个人反而更爽朗；看过的电影里，记得最深的是《霸王别姬》这样的悲剧。
+
+## 02 这和我原来的认知哪里冲突
+
+如果人总是在追求愉悦，为什么会主动选择让自己不舒服的体验？
+
+## 03 我现在怎么理解
+
+人追求的也许不是某一刻的舒适，而是整段体验带来的价值。
+
+我觉得这种价值有两个来源。一是体验本身足够独特、足够强烈，并不需要先苦后甜的反差。辣就是这样，它给人的刺激比甜更让人上瘾；一部深刻的小说，后劲也远比一篇浅显的小作文大。
+
+二是忍耐之后的释放。唾手可得的快乐很快就淡了，熬了很久才等来的那一刻，快感反而更强烈。健身之后的爽朗是这样，这次 BLG 夺冠带来的兴奋也是这样。
+
+比起甜那样简单直接的快乐，深刻的体验更让人着迷，也更让人想一再追求。
+
+## 04 这对我意味着什么
+
+我还是会去追求不平凡的体验。只是也越来越清楚，这样的体验很难轻易得到，往往要先付出忍耐和投入。</description><pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate><category>随笔</category></item><item><title>当 AI 拉高所有人的能力下限</title><link>https://ioyy900205.github.io/thoughts/notes/ai-and-thinking/</link><guid>https://ioyy900205.github.io/thoughts/notes/ai-and-thinking/</guid><description>知识的获取成本下降之后，什么才是真正的认知壁垒？
 
 AI 可以迅速提供一个结构完整的答案，但获得答案与理解答案并不完全等价。如果许多人的工作都由相似的模型辅助，最终的差异可能来自提出问题、检验判断和发现反例的能力。
 
@@ -7,15 +31,7 @@ AI 可以迅速提供一个结构完整的答案，但获得答案与理解答�
 
 - 如何区分真正的理解与熟练地复述答案？
 - 当所有人都能快速验证一个想法，哪些能力会变得更稀缺？
-- 有没有可观察、可检验的例子，而不是仅仅用抽象的「深度」来解释差异？</description><pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate><category>随笔</category></item><item><title>人类的偏好并不总是甜的</title><link>https://ioyy900205.github.io/thoughts/notes/taste-and-preference/</link><guid>https://ioyy900205.github.io/thoughts/notes/taste-and-preference/</guid><description>从苦咖啡、辣味和悲剧电影谈起。
-
-味觉上的愉悦并不总是来自甜味，艺术上的满足也不总是来自圆满结局。某些体验带来的即时不适，可能与长期的吸引力同时存在。
-
-## 值得追问
-
-- 为什么人会主动寻找苦味、辣味与悲剧体验？
-- 即时的舒适与长期的满足，是否应该分别理解？
-- 当我们试图用一个简单指标描述人的偏好时，会遗漏哪些东西？</description><pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate><category>随笔</category></item><item><title>理解富兰克林，而不是成为富兰克林</title><link>https://ioyy900205.github.io/thoughts/notes/franklin-and-self-discipline/</link><guid>https://ioyy900205.github.io/thoughts/notes/franklin-and-self-discipline/</guid><description>自律、道德、人性与社会生存之间的关系。
+- 有没有可观察、可检验的例子，而不是仅仅用抽象的「深度」来解释差异？</description><pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate><category>随笔</category></item><item><title>理解富兰克林，而不是成为富兰克林</title><link>https://ioyy900205.github.io/thoughts/notes/franklin-and-self-discipline/</link><guid>https://ioyy900205.github.io/thoughts/notes/franklin-and-self-discipline/</guid><description>自律、道德、人性与社会生存之间的关系。
 
 《富兰克林自传》提供了一个观察道德实践与社会关系的入口。与其照搬一套自律规则，不如问这些规则为什么在他的处境中有用，以及它们的边界在哪里。
 
