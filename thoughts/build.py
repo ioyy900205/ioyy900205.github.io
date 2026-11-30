@@ -24,9 +24,9 @@ AVATAR = '/thoughts/avatar.jpg?v=1'
 GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
 
-ROLE = '语音增强与音频 AI 研究者'
-INTRO = ('研究语音增强、信号处理与机器学习，Interspeech 2023 论文 MFNet 第一作者。'
-         '这里整理我的研究、技术笔记，以及关于阅读、人性和商业的思考。')
+ROLE = '语音前端与音频 AI 研究者'
+INTRO = ('目前主要做语音前端：降噪、去混响、回声消除、麦克风阵列与语音分离；早年做图像方向的 AI。'
+         'Interspeech 2023 论文 MFNet 第一作者。这里整理我的研究、技术笔记，以及关于阅读、人性和商业的思考。')
 
 PAPER = dict(
     venue='INTERSPEECH 2023',
@@ -232,7 +232,8 @@ home = (hero +
 write('index.html', shell(NAME + ' · ' + ROLE, INTRO, home, 'home', '/'))
 
 # 研究
-research = ('<section class="page-intro"><div class="eyebrow">RESEARCH</div><h1>研究</h1><p>主要方向是单通道语音增强与语音分离，'
+research = ('<section class="page-intro"><div class="eyebrow">RESEARCH</div><h1>研究</h1><p>目前主要做语音前端：降噪与语音增强、去混响、回声消除、麦克风阵列与波束形成、语音分离，'
+            '以及面向语音识别的前端。早年做图像方向的 AI（分类、检测、图像复原），技术笔记里保留了这部分记录。'
             '也关心模型里真正起作用的机制，以及如何用 AI 工具把科研流程做得更可复用。</p></section>'
             '<section class="section">' + sec_head('论文') + feature_card() + '</section>'
             '<section class="section">' + sec_head('开源项目', GITHUB, 'GitHub') + project_grid(PROJECTS) + '</section>')
@@ -272,8 +273,10 @@ for n in notes:
 # 关于
 about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' + NAME + '</h1><p class="article-deck">' + ROLE +
          '。</p><div class="prose">'
-         '<h2>研究方向</h2><ul><li>单通道语音增强与语音分离</li><li>信号处理与深度学习模型的机制理解</li>'
-         '<li>AI 辅助的科研与工程工作流</li></ul>'
+         '<h2>研究方向</h2><p><strong>当前：语音前端</strong></p><ul><li>降噪与语音增强、去混响、回声消除</li>'
+         '<li>麦克风阵列与波束形成、语音分离</li><li>面向语音识别的前端，实时、因果与高效部署</li></ul>'
+         '<p><strong>过去：图像方向的 AI</strong>：图像分类、目标检测、图像复原。</p>'
+         '<p>另外也关注深度学习模型的机制理解，以及 AI 辅助的科研与工程工作流。</p>'
          '<h2>论文</h2><p><strong>' + PAPER['short'] + '：' + e(PAPER['title']) + '</strong><br>' + PAPER['venue'] +
          '，第一作者 · ' + ' · '.join('<a href="' + u + '">' + t + '</a>' for t, u in PAPER['links']) + '</p>'
          '<h2>教育</h2><ul><li>博士，华北电力大学，2017</li><li>学士，武汉大学 / 武汉理工大学（双学位），2012</li></ul>'
