@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://ioyy900205.github.io'
 NAME = 'liuliang'
-CSS = '/thoughts/style.css?v=7'
+CSS = '/thoughts/style.css?v=8'
 AVATAR = '/thoughts/avatar.jpg?v=1'
 GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
