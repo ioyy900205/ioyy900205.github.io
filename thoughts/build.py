@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://ioyy900205.github.io'
 NAME = 'liuliang'
-CSS = '/thoughts/style.css?v=5'
+CSS = '/thoughts/style.css?v=6'
 AVATAR = '/thoughts/avatar.jpg?v=1'
 GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
@@ -39,10 +39,7 @@ PAPER = dict(
 )
 PROJECTS = [
     ('DNN separation mechanisms', '核心神经网络机制的最小实现与原理解读', 'DNN-separation-mechanisms'),
-    ('Room impulse response', '房间脉冲响应生成方法总结', 'About-Room-Impulse-Response'),
     ('Research agent skills', '可复用的 AI Agent 科研与工程工作流', 'skills'),
-    ('Audio I/O benchmarks', 'Python 音频读取性能对比', 'audio-library-speed-comparison'),
-    ('arXiv paper expert', '论文搜索、分析及研究简报自动化', 'arxiv_paper_expert_liang'),
 ]
 HOME_PROJECTS = 3
 TECH_PICKS = ['speech-enhancement-survey', 'conv-tasnet', 'audio-visual-separation', 'gfnet', 'bce-loss']
