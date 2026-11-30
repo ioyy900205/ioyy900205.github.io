@@ -1,0 +1,40 @@
+# 在 GitHub 网页上修改 thoughts/content/*.md 并提交后，自动运行构建脚本并发布网站。
+name: Build site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'thoughts/content/**'
+      - 'thoughts/build.py'
+      - 'thoughts/style.css'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build
+        run: python3 thoughts/build.py
+      - name: Commit generated pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to publish"
+          else
+            git commit -m "Rebuild site from content"
+            git push
+          fi

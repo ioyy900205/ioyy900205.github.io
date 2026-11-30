@@ -164,6 +164,8 @@ def read_notes():
     for p in sorted((ROOT / 'thoughts/content').glob('*.md')):
         _, front, body = p.read_text(encoding='utf-8').split('---\n', 2)
         meta = json.loads(front)
+        if meta.get('draft'):          # "draft": true → 不发布，写好后改成 false 或删掉这一行
+            continue
         meta.update(slug=p.stem, body=body.strip())
         notes.append(meta)
     return sorted(notes, key=lambda x: (x['date'], x.get('order', 0)), reverse=True)
