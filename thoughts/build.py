@@ -25,28 +25,32 @@ GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
 
 # ---------- PROFILE (keep in sync with the GitHub profile README) ----------
-ROLE = '语音前端与音频 AI 研究者'
-ROLE_EN = 'Speech Front-End & Audio AI Researcher'
+ROLE = '语音分离与增强研究者'
+ROLE_EN = 'Speech Separation & Enhancement Researcher'
 AFFIL = '云知声'
 AFFIL_EN = 'Unisound'
-WORK = [('云知声，语音前端（当前）', 'Unisound, speech front-end (current)')]
-INTRO = ('目前在云知声，主要做语音前端：降噪、去混响、回声消除、麦克风阵列与语音分离；早年做图像方向的 AI。'
-         'Interspeech 2023 论文 MFNet 第一作者。这里整理我的研究、技术笔记，以及关于阅读、人性和商业的思考。')
-INTRO_EN = ('I work at Unisound across the speech front-end: noise suppression, dereverberation, echo cancellation, '
-            'microphone arrays and separation. Before speech, I worked on image AI. First author of MFNet (Interspeech 2023). '
-            'This site collects my research, technical notes and essays.')
-ABOUT_ZH = ('我是刘亮，目前在云知声工作，主要做语音前端，降噪、去混响、回声消除、麦克风阵列、语音分离以及面向识别的前端基本都做；'
-            '早年做的是图像方向的 AI。我也用 AI Agent 把科研流程做得更可复用。')
-ABOUT_EN = ('I am Liang Liu (liuliang), currently at Unisound. My work covers the speech front-end end to end: noise suppression, '
-            'dereverberation, echo cancellation, microphone arrays and separation, and front-ends tuned for speech recognition. '
+WORK = [('云知声，语音分离与增强（当前）', 'Unisound, speech separation and enhancement (current)')]
+FOCUS_ZH = ('多说话人分离、目标说话人提取、音视频语音分离、车载多音区分离，以及降噪与去混响')
+FOCUS_EN = ('multi-speaker separation, target speaker extraction, audio-visual speech separation, in-car zone separation, '
+            'plus noise suppression and dereverberation')
+INTRO = ('目前在云知声，主要做语音分离与增强，重点是车载多通道场景：' + FOCUS_ZH + '。车载和语音增强方向都有产品落地。'
+         '早年做图像方向的 AI。Interspeech 2023 论文 MFNet 第一作者。')
+INTRO_EN = ('I work at Unisound on speech separation and enhancement, with a focus on in-car multi-channel audio: ' + FOCUS_EN +
+            '. My work has shipped in in-car and speech enhancement products. Before speech, I worked on image AI. '
+            'First author of MFNet (Interspeech 2023).')
+ABOUT_ZH = ('我是刘亮，目前在云知声工作，主要做语音分离与增强，重点是车载多通道场景：' + FOCUS_ZH +
+            '。车载和语音增强方向都有产品落地。早年做的是图像方向的 AI。我也用 AI Agent 把科研流程做得更可复用。')
+ABOUT_EN = ('I am Liang Liu (liuliang), currently at Unisound, working on speech separation and enhancement with a focus on '
+            'in-car multi-channel audio: ' + FOCUS_EN + '. My work has shipped in in-car and speech enhancement products. '
             'Before moving to speech, I worked on image AI. I also use AI agents to make research workflows reproducible.')
-RESEARCH_NOW = [('降噪与语音增强', 'Noise suppression and speech enhancement'),
+RESEARCH_NOW = [('语音分离：多说话人分离、目标说话人提取', 'Speech separation: multi-speaker separation, target speaker extraction'),
+                ('音视频语音分离', 'Audio-visual speech separation'),
+                ('车载多通道语音分离（分音区、抗车内噪声）', 'In-car multi-channel speech separation (zone separation, in-cabin noise)'),
+                ('降噪与语音增强', 'Noise suppression and speech enhancement'),
                 ('去混响', 'Dereverberation'),
-                ('回声消除', 'Acoustic echo cancellation'),
-                ('麦克风阵列与波束形成', 'Microphone arrays and beamforming'),
-                ('语音分离', 'Speech separation'),
                 ('面向语音识别的前端', 'Front-ends for speech recognition'),
                 ('实时、因果与高效部署', 'Real-time, causal and efficient deployment')]
+SHIPPED = ('车载语音、语音增强', 'In-car voice and speech enhancement products')
 RESEARCH_BEFORE = ('图像分类、目标检测、图像复原', 'Image classification, object detection, image restoration')
 HONORS = [('国家奖学金', 'National Scholarship'),
           ('优秀博士', 'Outstanding Ph.D. Graduate'),
@@ -101,7 +105,7 @@ def header(active=''):
     links = ''.join('<a href="' + u + '"' + (' aria-current="page"' if active == k else '') + '>' + zh + '<small>' + en_ +
                     '</small></a>' for u, zh, en_, k in NAV)
     return ('<header class="top"><div class="top-inner"><a class="brand" href="/">' + NAME +
-            '<span>Speech Front-End · 语音前端</span></a><nav aria-label="主导航 Main">' + links + '</nav></div></header>')
+            '<span>Speech Separation · 语音分离与增强</span></a><nav aria-label="主导航 Main">' + links + '</nav></div></header>')
 
 
 FOOTER = ('<footer class="foot"><div><span>' + NAME + ' · 保持好奇，允许修正。</span><span class="foot-en">Stay curious, '
@@ -235,10 +239,10 @@ def tech_page(arts):
                        art_url(a) + '">' + e(a['title']) + '</a></article>' for a in g) + '</section>')
     n = str(len(arts))
     return (page_intro('TECH NOTES · 2021 — NOW', '技术笔记', 'Tech Notes',
-                       n + ' 篇学习与研究笔记，从早年的计算机视觉、深度学习与工程实践，到现在的语音前端。保留初稿日期；早期内容未全面重新审校。'
+                       n + ' 篇学习与研究笔记，从早年的计算机视觉、深度学习与工程实践，到现在的语音分离与增强。保留初稿日期；早期内容未全面重新审校。'
                        '公开代码与论文见<a href="/thoughts/research/">研究</a>。',
                        n + ' study and research notes, from early work on computer vision, deep learning and engineering to '
-                       'today\'s speech front-end. Written in Chinese; original draft dates are kept.') +
+                       'today\'s speech separation and enhancement. Written in Chinese; original draft dates are kept.') +
             '<div class="archive-search"><label for="archive-filter">搜索标题 Search titles</label><input id="archive-filter" '
             'type="search" placeholder="例如 e.g. Conv-TasNet, ResNet, ONNX"><span id="archive-count" aria-live="polite"></span></div>'
             '<div class="topic-chips">' + chips + '</div>' + groups + SEARCH_JS)
@@ -263,8 +267,9 @@ def honors_list():
 
 
 def research_block():
-    return (bi_table(RESEARCH_NOW, ('当前：语音前端', 'Now: Speech front-end')) +
-            '<p class="before"><strong>过去：图像方向的 AI</strong> · ' + e(RESEARCH_BEFORE[0]) +
+    return (bi_table(RESEARCH_NOW, ('当前：语音分离与增强', 'Now: Speech separation & enhancement')) +
+            '<p class="before"><strong>产品落地</strong> · ' + e(SHIPPED[0]) + '<br><span class="p-en"><strong>Shipped</strong> · ' +
+            e(SHIPPED[1]) + '</span></p><p class="before"><strong>过去：图像方向的 AI</strong> · ' + e(RESEARCH_BEFORE[0]) +
             '<br><span class="p-en"><strong>Before: Image AI</strong> · ' + e(RESEARCH_BEFORE[1]) + '</span></p>')
 
 
@@ -295,11 +300,11 @@ write('index.html', shell(NAME + ' · ' + ROLE + ' · ' + ROLE_EN, INTRO_EN, hom
 
 # 研究
 research = (page_intro('RESEARCH', '研究', 'Research',
-                       '目前主要做语音前端，从降噪、去混响、回声消除到麦克风阵列、语音分离和面向识别的前端基本都做；'
+                       '目前主要做语音分离与增强，重点是车载多通道场景：' + FOCUS_ZH + '。车载和语音增强方向都有产品落地。'
                        '早年做图像方向的 AI，技术笔记里保留了这部分记录。也关心模型里真正起作用的机制，以及如何用 AI 工具把科研流程做得更可复用。',
-                       'I work across the speech front-end, from noise suppression, dereverberation and echo cancellation to '
-                       'microphone arrays, separation and ASR-oriented front-ends. Earlier I worked on image AI. I also care about '
-                       'which mechanisms actually make models work, and about reproducible, AI-assisted research workflows.') +
+                       'I work on speech separation and enhancement, with a focus on in-car multi-channel audio: ' + FOCUS_EN +
+                       '. My work has shipped in in-car and speech enhancement products. Earlier I worked on image AI. I also care '
+                       'about which mechanisms actually make models work, and about reproducible, AI-assisted research workflows.') +
             '<section class="section">' + sec_head('研究方向', 'Directions') + research_block() + '</section>'
             '<section class="section">' + sec_head('论文', 'Publication') + feature_card() + '</section>'
             '<section class="section">' + sec_head('开源项目', 'Projects', GITHUB, 'GitHub') + project_grid(PROJECTS) + '</section>')
@@ -310,11 +315,11 @@ rnotes = [n for n in notes if n['category'] == 'research']
 if rnotes:
     research += ('<section class="section">' + sec_head('研究随想', 'Research essays') + '<div class="entries">' +
                  note_rows(rnotes) + '</div></section>')
-write('thoughts/research/index.html', shell('研究 Research · ' + NAME, 'Speech front-end research, publication and projects. '
-                                            '语音前端研究、论文与开源项目。', research, 'research', '/thoughts/research/'))
+write('thoughts/research/index.html', shell('研究 Research · ' + NAME, 'Speech separation and enhancement research, publication and projects. '
+                                            '语音分离与增强研究、论文与开源项目。', research, 'research', '/thoughts/research/'))
 
 # 技术笔记
-write('thoughts/ai/index.html', shell('技术笔记 Tech Notes · ' + NAME, '语音前端、深度学习与工程实践的技术笔记。 '
+write('thoughts/ai/index.html', shell('技术笔记 Tech Notes · ' + NAME, '语音分离与增强、深度学习与工程实践的技术笔记。 '
                                       'Technical notes on speech, deep learning and engineering.', tech_page(arts), 'ai', '/thoughts/ai/'))
 
 # 随想
