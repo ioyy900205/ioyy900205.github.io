@@ -2,9 +2,9 @@
 """Build the whole site from source. Python 3 standard library only.
 
 Sources
-  thoughts/content/*.md            随想（JSON front matter + simple Markdown）
+  thoughts/content/*.md             随想（JSON front matter + simple Markdown）
   thoughts/ai/articles/*/index.html 技术笔记正文（已迁移的静态页面；本脚本只更新页眉页脚）
-  PROFILE / PAPER / PROJECTS       本文件中的个人信息与项目
+  The PROFILE section below          个人信息、研究方向、论文、荣誉、教育、项目（中英双语，与 GitHub 封面一致）
 
 Run from the repository root:  python3 thoughts/build.py
 """
@@ -19,37 +19,64 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://ioyy900205.github.io'
 NAME = 'liuliang'
-CSS = '/thoughts/style.css?v=6'
+CSS = '/thoughts/style.css?v=7'
 AVATAR = '/thoughts/avatar.jpg?v=1'
 GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
 
+# ---------- PROFILE (keep in sync with the GitHub profile README) ----------
 ROLE = '语音前端与音频 AI 研究者'
+ROLE_EN = 'Speech Front-End & Audio AI Researcher'
 INTRO = ('目前主要做语音前端：降噪、去混响、回声消除、麦克风阵列与语音分离；早年做图像方向的 AI。'
          'Interspeech 2023 论文 MFNet 第一作者。这里整理我的研究、技术笔记，以及关于阅读、人性和商业的思考。')
-
+INTRO_EN = ('I work across the speech front-end: noise suppression, dereverberation, echo cancellation, '
+            'microphone arrays and separation. Before speech, I worked on image AI. First author of MFNet (Interspeech 2023). '
+            'This site collects my research, technical notes and essays.')
+ABOUT_ZH = ('我是刘亮，目前主要做语音前端，降噪、去混响、回声消除、麦克风阵列、语音分离以及面向识别的前端基本都做；'
+            '早年做的是图像方向的 AI。我也用 AI Agent 把科研流程做得更可复用。')
+ABOUT_EN = ('I am Liang Liu (liuliang). My current work covers the speech front-end end to end: noise suppression, '
+            'dereverberation, echo cancellation, microphone arrays and separation, and front-ends tuned for speech recognition. '
+            'Before moving to speech, I worked on image AI. I also use AI agents to make research workflows reproducible.')
+RESEARCH_NOW = [('降噪与语音增强', 'Noise suppression and speech enhancement'),
+                ('去混响', 'Dereverberation'),
+                ('回声消除', 'Acoustic echo cancellation'),
+                ('麦克风阵列与波束形成', 'Microphone arrays and beamforming'),
+                ('语音分离', 'Speech separation'),
+                ('面向语音识别的前端', 'Front-ends for speech recognition'),
+                ('实时、因果与高效部署', 'Real-time, causal and efficient deployment')]
+RESEARCH_BEFORE = ('图像分类、目标检测、图像复原', 'Image classification, object detection, image restoration')
+HONORS = [('国家奖学金', 'National Scholarship'),
+          ('优秀博士', 'Outstanding Ph.D. Graduate'),
+          ('优秀研究生', 'Outstanding Graduate Student'),
+          ('研究生特等奖学金', 'Graduate Special-Class Scholarship'),
+          ('第 22 届国际核工程大会（捷克布拉格，2014）最佳海报奖', 'Best Poster Award, ICONE-22 (Prague, Czech Republic, 2014)')]
+EDUCATION = [('博士，华北电力大学，2017', 'Ph.D., North China Electric Power University, 2017'),
+             ('学士（双学位），武汉大学 / 武汉理工大学，2012', 'B.S. (dual degree), Wuhan University & Wuhan University of Technology, 2012')]
 PAPER = dict(
     venue='INTERSPEECH 2023',
     title='A Mask Free Neural Network for Monaural Speech Enhancement',
     short='MFNet',
     desc='不依赖掩码、直接做谱映射的单通道语音增强网络，由轻量的 GLFB 模块堆叠而成。',
-    links=[('论文', 'https://www.isca-archive.org/interspeech_2023/liu23c_interspeech.html'),
+    desc_en='A simple, direct mapping network for single-channel speech enhancement, built from lightweight GLFB blocks.',
+    links=[('论文 Paper', 'https://www.isca-archive.org/interspeech_2023/liu23c_interspeech.html'),
            ('arXiv', 'https://arxiv.org/abs/2306.04286'),
-           ('音频样例', 'https://github.com/ioyy900205/MFNet')],
+           ('音频样例 Samples', 'https://github.com/ioyy900205/MFNet')],
 )
 PROJECTS = [
-    ('Research agent skills', '可复用的 AI Agent 科研与工程工作流', 'skills'),
+    ('Research agent skills', '可复用的 AI Agent 科研与工程工作流', 'Reusable AI agent workflows for research and engineering', 'skills'),
 ]
-HOME_PROJECTS = 3
 TECH_PICKS = ['speech-enhancement-survey', 'conv-tasnet', 'audio-visual-separation', 'gfnet', 'bce-loss']
 HOME_NOTES = 4
 
-NAV = [('/thoughts/research/', '研究', 'research'), ('/thoughts/ai/', '技术笔记', 'ai'),
-       ('/thoughts/notes/', '随想', 'notes'), ('/thoughts/about/', '关于', 'about')]
+NAV = [('/thoughts/research/', '研究', 'Research', 'research'), ('/thoughts/ai/', '技术笔记', 'Tech Notes', 'ai'),
+       ('/thoughts/notes/', '随想', 'Essays', 'notes'), ('/thoughts/about/', '关于', 'About', 'about')]
 CATS = {'thoughts': '随笔', 'reading': '阅读', 'research': '研究', 'business': '商业'}
+CATS_EN = {'thoughts': 'Thoughts', 'reading': 'Reading', 'research': 'Research', 'business': 'Business'}
 STATUS = {'种子': '待展开', '笔记': '笔记', '文章': '文章'}
 TECH_GROUPS = {'speech': '语音与音频', 'vision': '计算机视觉', 'models': '深度学习与模型机制',
                'engineering': '工程、训练与部署', 'foundations': '编程与算法基础', 'other': '其他技术记录'}
+TECH_GROUPS_EN = {'speech': 'Speech & Audio', 'vision': 'Computer Vision', 'models': 'Deep Learning & Mechanisms',
+                  'engineering': 'Engineering & Deployment', 'foundations': 'Programming & Algorithms', 'other': 'Other'}
 
 
 def e(s):
@@ -62,16 +89,21 @@ def write(path, text):
     p.write_text(text, encoding='utf-8')
 
 
+def en(s):
+    """English companion text, rendered smaller and muted next to Chinese."""
+    return '<span class="en">' + e(s) + '</span>'
+
+
 def header(active=''):
-    links = ''.join('<a href="' + u + '"' + (' aria-current="page"' if active == k else '') + '>' + v + '</a>'
-                    for u, v, k in NAV)
+    links = ''.join('<a href="' + u + '"' + (' aria-current="page"' if active == k else '') + '>' + zh + '<small>' + en_ +
+                    '</small></a>' for u, zh, en_, k in NAV)
     return ('<header class="top"><div class="top-inner"><a class="brand" href="/">' + NAME +
-            '<span>语音 · AI · 笔记</span></a><nav aria-label="主导航">' + links + '</nav></div></header>')
+            '<span>Speech Front-End · 语音前端</span></a><nav aria-label="主导航 Main">' + links + '</nav></div></header>')
 
 
-FOOTER = ('<footer class="foot"><div><span>' + NAME + ' · 保持好奇，允许修正。</span></div>'
-          '<div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="' + GITHUB +
-          '">GitHub</a><a href="' + ISSUES + '">交流</a></div></footer>')
+FOOTER = ('<footer class="foot"><div><span>' + NAME + ' · 保持好奇，允许修正。</span><span class="foot-en">Stay curious, '
+          'stay open to correction.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="' +
+          GITHUB + '">GitHub</a><a href="' + ISSUES + '">交流 Discuss</a></div></footer>')
 
 
 def shell(title, description, body, active='', path='/', head_extra=''):
@@ -90,13 +122,23 @@ def shell(title, description, body, active='', path='/', head_extra=''):
 def redirect(path, to):
     write(path, '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>' + NAME +
           '</title><link rel="canonical" href="' + BASE + to + '"><meta name="robots" content="noindex">'
-          '<meta http-equiv="refresh" content="0; url=' + to + '"></head><body><p>页面已移动到 <a href="' +
+          '<meta http-equiv="refresh" content="0; url=' + to + '"></head><body><p>页面已移动到 Moved to <a href="' +
           to + '">' + to + '</a>。</p></body></html>\n')
 
 
-def sec_head(title, more_href='', more_text=''):
+def sec_head(zh, en_='', more_href='', more_text=''):
     more = '<a class="more" href="' + more_href + '">' + more_text + ' →</a>' if more_href else ''
-    return '<div class="sec-head"><h2>' + e(title) + '</h2>' + more + '</div>'
+    return '<div class="sec-head"><h2>' + e(zh) + (en(en_) if en_ else '') + '</h2>' + more + '</div>'
+
+
+def page_intro(eyebrow, zh, en_, p_zh, p_en):
+    return ('<section class="page-intro"><div class="eyebrow">' + eyebrow + '</div><h1>' + e(zh) + en(en_) + '</h1><p>' +
+            p_zh + '</p><p class="intro-en">' + p_en + '</p></section>')
+
+
+def bi_table(rows, head=('中文', 'English')):
+    return ('<table class="bi"><thead><tr><th>' + head[0] + '</th><th>' + head[1] + '</th></tr></thead><tbody>' +
+            ''.join('<tr><td>' + e(z) + '</td><td>' + e(x) + '</td></tr>' for z, x in rows) + '</tbody></table>')
 
 
 # ---------- 随想 ----------
@@ -164,14 +206,14 @@ def reshell_article(a):
 def tech_rows(arts):
     return ''.join('<a class="entry" href="' + art_url(a) + '"><time class="entry-meta" datetime="' + a['date'] + '">' +
                    a['date'] + '</time><span class="entry-main"><strong>' + e(a['title']) + '</strong><span>' +
-                   e(TECH_GROUPS[a['group']]) + '</span></span></a>' for a in arts)
+                   e(TECH_GROUPS[a['group']]) + ' · ' + e(TECH_GROUPS_EN[a['group']]) + '</span></span></a>' for a in arts)
 
 
 SEARCH_JS = ("<script>const f=document.getElementById('archive-filter'),a=[...document.querySelectorAll('.archive-row')],"
              "g=[...document.querySelectorAll('.archive-group')],n=document.getElementById('archive-count');"
              "f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();let k=0;a.forEach(x=>{x.hidden=!x.textContent"
              ".toLowerCase().includes(q);if(!x.hidden)k++});g.forEach(x=>x.hidden=![...x.querySelectorAll('.archive-row')]"
-             ".some(y=>!y.hidden));n.textContent=q?k+' 篇匹配':''})</script>")
+             ".some(y=>!y.hidden));n.textContent=q?k+' 篇匹配 matches':''})</script>")
 
 
 def tech_page(arts):
@@ -182,30 +224,43 @@ def tech_page(arts):
         g = [a for a in arts if a['group'] == k]
         if not g:
             continue
-        groups += ('<section class="archive-group" id="' + k + '"><div class="sec-head"><h2>' + e(v) + '</h2><span class="muted">' +
-                   str(len(g)) + ' 篇</span></div>' + ''.join(
+        groups += ('<section class="archive-group" id="' + k + '"><div class="sec-head"><h2>' + e(v) + en(TECH_GROUPS_EN[k]) +
+                   '</h2><span class="muted">' + str(len(g)) + ' 篇</span></div>' + ''.join(
                        '<article class="archive-row"><time datetime="' + a['date'] + '">' + a['date'] + '</time><a href="' +
                        art_url(a) + '">' + e(a['title']) + '</a></article>' for a in g) + '</section>')
-    return ('<section class="page-intro"><div class="eyebrow">TECH NOTES · 2021 — NOW</div><h1>技术笔记</h1><p>' +
-            str(len(arts)) + ' 篇学习与研究笔记，从计算机视觉、深度学习与工程实践，到语音增强。保留初稿日期；早期内容未全面重新审校。'
-            '公开代码与论文见<a href="/thoughts/research/">研究</a>。</p></section>'
-            '<div class="archive-search"><label for="archive-filter">搜索标题</label><input id="archive-filter" type="search" '
-            'placeholder="例如 Conv-TasNet、ResNet、ONNX"><span id="archive-count" aria-live="polite"></span></div>'
+    n = str(len(arts))
+    return (page_intro('TECH NOTES · 2021 — NOW', '技术笔记', 'Tech Notes',
+                       n + ' 篇学习与研究笔记，从早年的计算机视觉、深度学习与工程实践，到现在的语音前端。保留初稿日期；早期内容未全面重新审校。'
+                       '公开代码与论文见<a href="/thoughts/research/">研究</a>。',
+                       n + ' study and research notes, from early work on computer vision, deep learning and engineering to '
+                       'today\'s speech front-end. Written in Chinese; original draft dates are kept.') +
+            '<div class="archive-search"><label for="archive-filter">搜索标题 Search titles</label><input id="archive-filter" '
+            'type="search" placeholder="例如 e.g. Conv-TasNet, ResNet, ONNX"><span id="archive-count" aria-live="polite"></span></div>'
             '<div class="topic-chips">' + chips + '</div>' + groups + SEARCH_JS)
 
 
-# ---------- 项目 ----------
+# ---------- 论文与项目 ----------
 def feature_card():
     links = ''.join('<a href="' + u + '">' + t + ' ↗</a>' for t, u in PAPER['links'])
-    return ('<article class="feature"><div class="eyebrow">' + PAPER['venue'] + ' · 第一作者</div><h3>' + PAPER['short'] +
-            '：' + e(PAPER['title']) + '</h3><p>' + e(PAPER['desc']) + '</p><div class="feature-links">' + links +
-            '</div></article>')
+    return ('<article class="feature"><div class="eyebrow">' + PAPER['venue'] + ' · 第一作者 First author</div><h3>' +
+            PAPER['short'] + '：' + e(PAPER['title']) + '</h3><p>' + e(PAPER['desc']) + '</p><p class="p-en">' +
+            e(PAPER['desc_en']) + '</p><div class="feature-links">' + links + '</div></article>')
 
 
 def project_grid(items):
     return '<div class="project-grid">' + ''.join(
-        '<a class="project" href="' + GITHUB + '/' + e(repo) + '"><strong>' + e(name) + ' ↗</strong><p>' + e(desc) + '</p></a>'
-        for name, desc, repo in items) + '</div>'
+        '<a class="project" href="' + GITHUB + '/' + e(repo) + '"><strong>' + e(name) + ' ↗</strong><p>' + e(zh) +
+        '</p><p class="p-en">' + e(en_) + '</p></a>' for name, zh, en_, repo in items) + '</div>'
+
+
+def honors_list():
+    return '<ul class="honors">' + ''.join('<li><strong>' + e(z) + '</strong>' + en(x) + '</li>' for z, x in HONORS) + '</ul>'
+
+
+def research_block():
+    return (bi_table(RESEARCH_NOW, ('当前：语音前端', 'Now: Speech front-end')) +
+            '<p class="before"><strong>过去：图像方向的 AI</strong> · ' + e(RESEARCH_BEFORE[0]) +
+            '<br><span class="p-en"><strong>Before: Image AI</strong> · ' + e(RESEARCH_BEFORE[1]) + '</span></p>')
 
 
 # ---------- build ----------
@@ -216,83 +271,102 @@ for a in arts:
     reshell_article(a)
 
 # 首页
-hero = ('<section class="hero"><img class="avatar" src="' + AVATAR + '" alt="' + NAME + ' 的头像" width="112" height="112" '
-        'fetchpriority="high"><div class="hero-copy"><h1>' + NAME + '</h1><p class="hero-role">' + ROLE + '</p>'
-        '<p class="hero-desc">' + INTRO + '</p><div class="hero-links"><a href="' + GITHUB + '">GitHub ↗</a><a href="' +
-        PAPER['links'][1][1] + '">论文 ↗</a><a href="/thoughts/about/">关于我</a><a href="/thoughts/feed.xml">RSS</a>'
-        '</div></div></section>')
+hero = ('<section class="hero"><img class="avatar" src="' + AVATAR + '" alt="' + NAME + '" width="112" height="112" '
+        'fetchpriority="high"><div class="hero-copy"><h1>' + NAME + '</h1><p class="hero-role">' + ROLE +
+        '<span class="hero-role-en">' + ROLE_EN + '</span></p><p class="hero-desc">' + INTRO + '</p><p class="hero-desc p-en">' +
+        INTRO_EN + '</p><div class="hero-links"><a href="' + GITHUB + '">GitHub ↗</a><a href="' + PAPER['links'][1][1] +
+        '">论文 Paper ↗</a><a href="/thoughts/about/">关于 About</a><a href="/thoughts/feed.xml">RSS</a></div></div></section>')
+picks = sorted((by_slug[s] for s in TECH_PICKS if s in by_slug), key=lambda a: a['date'], reverse=True)
 home = (hero +
-        '<section class="section">' + sec_head('研究', '/thoughts/research/', '全部项目') + feature_card() +
-        project_grid(PROJECTS[:HOME_PROJECTS]) + '</section>'
-        '<section class="section">' + sec_head('技术笔记', '/thoughts/ai/', '全部 ' + str(len(arts)) + ' 篇') +
-        '<div class="entries">' + tech_rows(sorted((by_slug[s] for s in TECH_PICKS if s in by_slug), key=lambda a: a['date'], reverse=True)) + '</div></section>'
-        '<section class="section">' + sec_head('随想', '/thoughts/notes/', '全部随想') +
-        '<p class="sec-note">尚在展开的问题，会随阅读和经验持续修订。</p><div class="entries">' +
-        note_rows(notes[:HOME_NOTES]) + '</div></section>')
-write('index.html', shell(NAME + ' · ' + ROLE, INTRO, home, 'home', '/'))
+        '<section class="section">' + sec_head('研究', 'Research', '/thoughts/research/', '全部 All') + feature_card() +
+        project_grid(PROJECTS) + '</section>'
+        '<section class="section">' + sec_head('荣誉', 'Honors', '/thoughts/about/', '更多 More') + honors_list() + '</section>'
+        '<section class="section">' + sec_head('技术笔记', 'Tech Notes', '/thoughts/ai/', '全部 ' + str(len(arts)) + ' 篇') +
+        '<div class="entries">' + tech_rows(picks) + '</div></section>'
+        '<section class="section">' + sec_head('随想', 'Essays', '/thoughts/notes/', '全部 All') +
+        '<p class="sec-note">尚在展开的问题，会随阅读和经验持续修订。<span class="p-en">Open questions, written in Chinese '
+        'and revised over time.</span></p><div class="entries">' + note_rows(notes[:HOME_NOTES]) + '</div></section>')
+write('index.html', shell(NAME + ' · ' + ROLE + ' · ' + ROLE_EN, INTRO_EN, home, 'home', '/'))
 
 # 研究
-research = ('<section class="page-intro"><div class="eyebrow">RESEARCH</div><h1>研究</h1><p>目前主要做语音前端：降噪与语音增强、去混响、回声消除、麦克风阵列与波束形成、语音分离，'
-            '以及面向语音识别的前端。早年做图像方向的 AI（分类、检测、图像复原），技术笔记里保留了这部分记录。'
-            '也关心模型里真正起作用的机制，以及如何用 AI 工具把科研流程做得更可复用。</p></section>'
-            '<section class="section">' + sec_head('论文') + feature_card() + '</section>'
-            '<section class="section">' + sec_head('开源项目', GITHUB, 'GitHub') + project_grid(PROJECTS) + '</section>')
+research = (page_intro('RESEARCH', '研究', 'Research',
+                       '目前主要做语音前端，从降噪、去混响、回声消除到麦克风阵列、语音分离和面向识别的前端基本都做；'
+                       '早年做图像方向的 AI，技术笔记里保留了这部分记录。也关心模型里真正起作用的机制，以及如何用 AI 工具把科研流程做得更可复用。',
+                       'I work across the speech front-end, from noise suppression, dereverberation and echo cancellation to '
+                       'microphone arrays, separation and ASR-oriented front-ends. Earlier I worked on image AI. I also care about '
+                       'which mechanisms actually make models work, and about reproducible, AI-assisted research workflows.') +
+            '<section class="section">' + sec_head('研究方向', 'Directions') + research_block() + '</section>'
+            '<section class="section">' + sec_head('论文', 'Publication') + feature_card() + '</section>'
+            '<section class="section">' + sec_head('开源项目', 'Projects', GITHUB, 'GitHub') + project_grid(PROJECTS) + '</section>')
 speech = [a for a in arts if a['group'] == 'speech'][:4]
-research += ('<section class="section">' + sec_head('语音相关笔记', '/thoughts/ai/#speech', '全部语音笔记') +
+research += ('<section class="section">' + sec_head('语音相关笔记', 'Speech notes', '/thoughts/ai/#speech', '全部 All') +
              '<div class="entries">' + tech_rows(speech) + '</div></section>')
 rnotes = [n for n in notes if n['category'] == 'research']
 if rnotes:
-    research += '<section class="section">' + sec_head('研究随想') + '<div class="entries">' + note_rows(rnotes) + '</div></section>'
-write('thoughts/research/index.html', shell('研究 · ' + NAME, '语音增强研究、论文与开源项目。', research, 'research', '/thoughts/research/'))
+    research += ('<section class="section">' + sec_head('研究随想', 'Research essays') + '<div class="entries">' +
+                 note_rows(rnotes) + '</div></section>')
+write('thoughts/research/index.html', shell('研究 Research · ' + NAME, 'Speech front-end research, publication and projects. '
+                                            '语音前端研究、论文与开源项目。', research, 'research', '/thoughts/research/'))
 
 # 技术笔记
-write('thoughts/ai/index.html', shell('技术笔记 · ' + NAME, '语音增强、深度学习与工程实践的技术笔记。', tech_page(arts), 'ai', '/thoughts/ai/'))
+write('thoughts/ai/index.html', shell('技术笔记 Tech Notes · ' + NAME, '语音前端、深度学习与工程实践的技术笔记。 '
+                                      'Technical notes on speech, deep learning and engineering.', tech_page(arts), 'ai', '/thoughts/ai/'))
 
 # 随想
-nbody = ('<section class="page-intro"><div class="eyebrow">NOTES</div><h1>随想</h1><p>读书、工作和生活中值得追问的问题。'
-         '「待展开」表示还只是一个问题，「笔记」有了初步判断，「文章」是经过修正的完整论述。</p></section>')
+nbody = page_intro('ESSAYS', '随想', 'Essays',
+                   '读书、工作和生活中值得追问的问题。「待展开」表示还只是一个问题，「笔记」有了初步判断，「文章」是经过修正的完整论述。',
+                   'Questions from reading, work and life, written in Chinese. Each one grows from an open question to a note to a '
+                   'finished essay as it gets revised.')
 for k, v in CATS.items():
     g = [n for n in notes if n['category'] == k]
     if g:
-        nbody += '<section class="section" id="' + k + '">' + sec_head(v) + '<div class="entries">' + note_rows(g) + '</div></section>'
-write('thoughts/notes/index.html', shell('随想 · ' + NAME, '关于阅读、人性、研究与商业的问题与笔记。', nbody, 'notes', '/thoughts/notes/'))
+        nbody += ('<section class="section" id="' + k + '">' + sec_head(v, CATS_EN[k]) + '<div class="entries">' +
+                  note_rows(g) + '</div></section>')
+write('thoughts/notes/index.html', shell('随想 Essays · ' + NAME, '关于阅读、人性、研究与商业的问题与笔记。 Essays and open questions.',
+                                         nbody, 'notes', '/thoughts/notes/'))
 for k in ('thoughts', 'reading', 'business'):
     redirect('thoughts/' + k + '/index.html', '/thoughts/notes/#' + k)
 
 for n in notes:
-    draft = ('<aside class="draft">待展开的问题：初稿由 AI 协助整理，之后会依据我自己的阅读与判断修订。</aside>'
+    draft = ('<aside class="draft">待展开的问题：初稿由 AI 协助整理，之后会依据我自己的阅读与判断修订。<br>'
+             'An open question: the first draft was organised with AI help and will be revised from my own reading and judgement.</aside>'
              if n['status'] == '种子' else '')
     body = ('<article class="article"><a class="back" href="/thoughts/notes/#' + n['category'] + '">← 随想 · ' +
             CATS[n['category']] + '</a><div class="eyebrow article-meta">' + e(n['date']) + ' · ' +
             e(STATUS.get(n['status'], n['status'])) + '</div><h1>' + e(n['title']) + '</h1><p class="article-deck">' +
             e(n['summary']) + '</p>' + draft + '<div class="prose">' + md(n['body']) + '</div><div class="article-end"><a href="' +
-            ISSUES + '">参与讨论 ↗</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/commits/main/thoughts/content/' +
-            n['slug'] + '.md">修改记录 ↗</a></div></article>')
+            ISSUES + '">参与讨论 Discuss ↗</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/commits/main/thoughts/content/' +
+            n['slug'] + '.md">修改记录 History ↗</a></div></article>')
     write('thoughts/notes/' + n['slug'] + '/index.html', shell(n['title'] + ' · ' + NAME, n['summary'], body, 'notes', note_url(n)))
 
 # 关于
-about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' + NAME + '</h1><p class="article-deck">' + ROLE +
-         '。</p><div class="prose">'
-         '<h2>研究方向</h2><p><strong>当前：语音前端</strong></p><ul><li>降噪与语音增强、去混响、回声消除</li>'
-         '<li>麦克风阵列与波束形成、语音分离</li><li>面向语音识别的前端，实时、因果与高效部署</li></ul>'
-         '<p><strong>过去：图像方向的 AI</strong>：图像分类、目标检测、图像复原。</p>'
-         '<p>另外也关注深度学习模型的机制理解，以及 AI 辅助的科研与工程工作流。</p>'
-         '<h2>论文</h2><p><strong>' + PAPER['short'] + '：' + e(PAPER['title']) + '</strong><br>' + PAPER['venue'] +
-         '，第一作者 · ' + ' · '.join('<a href="' + u + '">' + t + '</a>' for t, u in PAPER['links']) + '</p>'
-         '<h2>教育</h2><ul><li>博士，华北电力大学，2017</li><li>学士，武汉大学 / 武汉理工大学（双学位），2012</li></ul>'
-         '<h2>荣誉</h2><ul><li>国家奖学金</li><li>优秀博士</li><li>优秀研究生</li><li>研究生特等奖学金</li><li>第 22 届国际核工程大会（ICONE-22，捷克布拉格，2014）最佳海报奖</li></ul>'
-         '<h2>联系</h2><p>代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' + ISSUES +
-         '">公开讨论区</a>留言。</p>'
-         '<h2>关于这个网站</h2><p>研究和技术笔记记录做过的事；随想记录还没想清楚的问题，并希望多年后回看，仍能辨认自己曾经相信什么，'
-         '又因为什么改变了看法。部分随想的初稿由 AI 协助整理，之后以我自己的阅读、经验和判断修订，事实、猜测与观点尽量分开。</p>'
+paper_links = ' · '.join('<a href="' + u + '">' + t + '</a>' for t, u in PAPER['links'])
+about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' + NAME + en('About') + '</h1>'
+         '<p class="article-deck">' + ROLE + '<span class="p-en">' + ROLE_EN + '</span></p><div class="prose">'
+         '<h2>关于我' + en('About me') + '</h2><p>' + ABOUT_ZH + '</p><p class="p-en">' + ABOUT_EN + '</p>'
+         '<h2>研究方向' + en('Research') + '</h2>' + research_block() +
+         '<h2>论文' + en('Publication') + '</h2><p><strong>' + PAPER['short'] + '：' + e(PAPER['title']) + '</strong><br>' +
+         PAPER['venue'] + ' · 第一作者 First author<br>' + paper_links + '</p><p>' + e(PAPER['desc']) + '</p><p class="p-en">' +
+         e(PAPER['desc_en']) + '</p>'
+         '<h2>荣誉' + en('Honors') + '</h2>' + bi_table(HONORS, ('奖项', 'Award')) +
+         '<h2>教育' + en('Education') + '</h2>' + bi_table(EDUCATION, ('学位', 'Degree')) +
+         '<h2>联系' + en('Contact') + '</h2><p>代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' +
+         ISSUES + '">公开讨论区</a>留言。</p><p class="p-en">Code and projects are on <a href="' + GITHUB + '">GitHub</a>. '
+         'Different views on any note are welcome in the <a href="' + ISSUES + '">public discussion</a>.</p>'
+         '<h2>关于这个网站' + en('About this site') + '</h2><p>研究和技术笔记记录做过的事；随想记录还没想清楚的问题，'
+         '并希望多年后回看，仍能辨认自己曾经相信什么，又因为什么改变了看法。部分随想的初稿由 AI 协助整理，之后以我自己的阅读、经验和判断修订，'
+         '事实、猜测与观点尽量分开。</p><p class="p-en">Research and tech notes record what I have done; essays record questions I '
+         'have not settled yet, so that years from now I can still see what I once believed and why I changed my mind. Some essay '
+         'drafts were organised with AI help and are revised from my own reading, experience and judgement.</p>'
          '</div></article>')
-write('thoughts/about/index.html', shell('关于 · ' + NAME, ROLE + '。研究方向、论文、教育与联系方式。', about, 'about', '/thoughts/about/'))
+write('thoughts/about/index.html', shell('关于 About · ' + NAME, ROLE_EN + '. ' + ROLE + '。研究方向、论文、荣誉、教育与联系方式。',
+                                         about, 'about', '/thoughts/about/'))
 redirect('about/index.html', '/thoughts/about/')
 
 # RSS
 rss = ET.Element('rss', version='2.0')
 ch = ET.SubElement(rss, 'channel')
-for k, v in [('title', NAME), ('link', BASE + '/'), ('description', ROLE + '的研究、技术笔记与随想。'), ('language', 'zh-CN')]:
+for k, v in [('title', NAME), ('link', BASE + '/'), ('description', ROLE_EN + ' · ' + ROLE), ('language', 'zh-CN')]:
     ET.SubElement(ch, k).text = v
 for n in notes:
     i = ET.SubElement(ch, 'item')
