@@ -27,14 +27,17 @@ ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
 # ---------- PROFILE (keep in sync with the GitHub profile README) ----------
 ROLE = '语音前端与音频 AI 研究者'
 ROLE_EN = 'Speech Front-End & Audio AI Researcher'
-INTRO = ('目前主要做语音前端：降噪、去混响、回声消除、麦克风阵列与语音分离；早年做图像方向的 AI。'
+AFFIL = '云知声'
+AFFIL_EN = 'Unisound'
+WORK = [('云知声，语音前端（当前）', 'Unisound, speech front-end (current)')]
+INTRO = ('目前在云知声，主要做语音前端：降噪、去混响、回声消除、麦克风阵列与语音分离；早年做图像方向的 AI。'
          'Interspeech 2023 论文 MFNet 第一作者。这里整理我的研究、技术笔记，以及关于阅读、人性和商业的思考。')
-INTRO_EN = ('I work across the speech front-end: noise suppression, dereverberation, echo cancellation, '
+INTRO_EN = ('I work at Unisound across the speech front-end: noise suppression, dereverberation, echo cancellation, '
             'microphone arrays and separation. Before speech, I worked on image AI. First author of MFNet (Interspeech 2023). '
             'This site collects my research, technical notes and essays.')
-ABOUT_ZH = ('我是刘亮，目前主要做语音前端，降噪、去混响、回声消除、麦克风阵列、语音分离以及面向识别的前端基本都做；'
+ABOUT_ZH = ('我是刘亮，目前在云知声工作，主要做语音前端，降噪、去混响、回声消除、麦克风阵列、语音分离以及面向识别的前端基本都做；'
             '早年做的是图像方向的 AI。我也用 AI Agent 把科研流程做得更可复用。')
-ABOUT_EN = ('I am Liang Liu (liuliang). My current work covers the speech front-end end to end: noise suppression, '
+ABOUT_EN = ('I am Liang Liu (liuliang), currently at Unisound. My work covers the speech front-end end to end: noise suppression, '
             'dereverberation, echo cancellation, microphone arrays and separation, and front-ends tuned for speech recognition. '
             'Before moving to speech, I worked on image AI. I also use AI agents to make research workflows reproducible.')
 RESEARCH_NOW = [('降噪与语音增强', 'Noise suppression and speech enhancement'),
@@ -272,8 +275,8 @@ for a in arts:
 
 # 首页
 hero = ('<section class="hero"><img class="avatar" src="' + AVATAR + '" alt="' + NAME + '" width="112" height="112" '
-        'fetchpriority="high"><div class="hero-copy"><h1>' + NAME + '</h1><p class="hero-role">' + ROLE +
-        '<span class="hero-role-en">' + ROLE_EN + '</span></p><p class="hero-desc">' + INTRO + '</p><p class="hero-desc p-en">' +
+        'fetchpriority="high"><div class="hero-copy"><h1>' + NAME + '</h1><p class="hero-role">' + ROLE + ' · ' + AFFIL +
+        '<span class="hero-role-en">' + ROLE_EN + ' · ' + AFFIL_EN + '</span></p><p class="hero-desc">' + INTRO + '</p><p class="hero-desc p-en">' +
         INTRO_EN + '</p><div class="hero-links"><a href="' + GITHUB + '">GitHub ↗</a><a href="' + PAPER['links'][1][1] +
         '">论文 Paper ↗</a><a href="/thoughts/about/">关于 About</a><a href="/thoughts/feed.xml">RSS</a></div></div></section>')
 picks = sorted((by_slug[s] for s in TECH_PICKS if s in by_slug), key=lambda a: a['date'], reverse=True)
@@ -342,13 +345,14 @@ for n in notes:
 # 关于
 paper_links = ' · '.join('<a href="' + u + '">' + t + '</a>' for t, u in PAPER['links'])
 about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' + NAME + en('About') + '</h1>'
-         '<p class="article-deck">' + ROLE + '<span class="p-en">' + ROLE_EN + '</span></p><div class="prose">'
+         '<p class="article-deck">' + ROLE + ' · ' + AFFIL + '<span class="p-en">' + ROLE_EN + ' · ' + AFFIL_EN + '</span></p><div class="prose">'
          '<h2>关于我' + en('About me') + '</h2><p>' + ABOUT_ZH + '</p><p class="p-en">' + ABOUT_EN + '</p>'
          '<h2>研究方向' + en('Research') + '</h2>' + research_block() +
          '<h2>论文' + en('Publication') + '</h2><p><strong>' + PAPER['short'] + '：' + e(PAPER['title']) + '</strong><br>' +
          PAPER['venue'] + ' · 第一作者 First author<br>' + paper_links + '</p><p>' + e(PAPER['desc']) + '</p><p class="p-en">' +
          e(PAPER['desc_en']) + '</p>'
          '<h2>荣誉' + en('Honors') + '</h2>' + bi_table(HONORS, ('奖项', 'Award')) +
+         '<h2>工作' + en('Work') + '</h2>' + bi_table(WORK, ('单位', 'Affiliation')) +
          '<h2>教育' + en('Education') + '</h2>' + bi_table(EDUCATION, ('学位', 'Degree')) +
          '<h2>联系' + en('Contact') + '</h2><p>代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' +
          ISSUES + '">公开讨论区</a>留言。</p><p class="p-en">Code and projects are on <a href="' + GITHUB + '">GitHub</a>. '
