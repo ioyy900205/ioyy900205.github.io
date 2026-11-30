@@ -38,7 +38,6 @@ PAPER = dict(
            ('音频样例', 'https://github.com/ioyy900205/MFNet')],
 )
 PROJECTS = [
-    ('DNN separation mechanisms', '核心神经网络机制的最小实现与原理解读', 'DNN-separation-mechanisms'),
     ('Research agent skills', '可复用的 AI Agent 科研与工程工作流', 'skills'),
 ]
 HOME_PROJECTS = 3
