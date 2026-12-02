@@ -70,6 +70,7 @@ PAPER = dict(
            ('音频样例 Samples', 'https://github.com/ioyy900205/MFNet')],
 )
 PROJECTS = [
+    ('PaperDeck', '把论文做成 4 页结论先行的组会 PPT，每个数字都回溯到原文', 'Conclusion-first 4-slide paper decks; every number traced to the source PDF', 'paperdeck'),
     ('Research agent skills', '可复用的 AI Agent 科研与工程工作流', 'Reusable AI agent workflows for research and engineering', 'skills'),
 ]
 TECH_PICKS = ['speech-enhancement-survey', 'conv-tasnet', 'audio-visual-separation', 'gfnet', 'bce-loss']
