@@ -21,6 +21,7 @@ BASE = 'https://ioyy900205.github.io'
 NAME = 'liuliang'
 CSS = '/thoughts/style.css?v=8'
 AVATAR = '/thoughts/avatar.jpg?v=1'
+EMAIL = 'ioyy900205@gmail.com'
 GITHUB = 'https://github.com/ioyy900205'
 ISSUES = 'https://github.com/ioyy900205/ioyy900205.github.io/issues'
 
@@ -110,7 +111,8 @@ def header(active=''):
 
 
 FOOTER = ('<footer class="foot"><div><span>' + NAME + ' · 保持好奇，允许修正。</span><span class="foot-en">Stay curious, '
-          'stay open to correction.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="' +
+          'stay open to correction.</span></div><div class="foot-links"><a href="mailto:' + EMAIL + '">邮箱 Email</a>'
+          '<a href="/thoughts/feed.xml">RSS</a><a href="' +
           GITHUB + '">GitHub</a><a href="' + ISSUES + '">交流 Discuss</a></div></footer>')
 
 
@@ -119,8 +121,9 @@ def shell(title, description, body, active='', path='/', head_extra=''):
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>' + e(title) + '</title><meta name="description" content="' + e(description) + '">'
             '<meta name="author" content="' + NAME + '"><meta name="theme-color" content="#f6f6f3">'
-            '<meta property="og:title" content="' + e(title) + '"><meta property="og:description" content="' +
-            e(description) + '"><meta property="og:url" content="' + BASE + path + '">'
+            '<meta property="og:type" content="website"><meta property="og:title" content="' + e(title) + '">'
+            '<meta property="og:description" content="' + e(description) + '"><meta property="og:url" content="' + BASE + path + '">'
+            '<meta property="og:image" content="' + BASE + '/thoughts/avatar.jpg"><meta name="twitter:card" content="summary">'
             '<link rel="canonical" href="' + BASE + path + '"><link rel="icon" href="/favicon.png">'
             '<link rel="alternate" type="application/rss+xml" title="' + NAME + '" href="/thoughts/feed.xml">'
             '<link rel="stylesheet" href="' + CSS + '">' + head_extra + '</head>\n<body>' + header(active) +
@@ -362,8 +365,8 @@ about = ('<article class="article"><div class="eyebrow">ABOUT</div><h1>关于 ' 
          '<h2>荣誉' + en('Honors') + '</h2>' + bi_table(HONORS, ('奖项', 'Award')) +
          '<h2>工作' + en('Work') + '</h2>' + bi_table(WORK, ('单位', 'Affiliation')) +
          '<h2>教育' + en('Education') + '</h2>' + bi_table(EDUCATION, ('学位', 'Degree')) +
-         '<h2>联系' + en('Contact') + '</h2><p>代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' +
-         ISSUES + '">公开讨论区</a>留言。</p><p class="p-en">Code and projects are on <a href="' + GITHUB + '">GitHub</a>. '
+         '<h2>联系' + en('Contact') + '</h2><p>邮件联系：<a href="mailto:' + EMAIL + '">' + EMAIL + '</a>；代码与项目见 <a href="' + GITHUB + '">GitHub</a>；对文章有不同看法，欢迎在<a href="' +
+         ISSUES + '">公开讨论区</a>留言。</p><p class="p-en">Email: <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>. Code and projects are on <a href="' + GITHUB + '">GitHub</a>. '
          'Different views on any note are welcome in the <a href="' + ISSUES + '">public discussion</a>.</p>'
          '<h2>关于这个网站' + en('About this site') + '</h2><p>研究和技术笔记记录做过的事；随想记录还没想清楚的问题，'
          '并希望多年后回看，仍能辨认自己曾经相信什么，又因为什么改变了看法。部分随想的初稿由 AI 协助整理，之后以我自己的阅读、经验和判断修订，'

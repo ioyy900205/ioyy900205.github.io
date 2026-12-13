@@ -35,7 +35,7 @@
 <p>由于深度学习模型在自然语言处理和计算机视觉等不同领域的最近成功，因此引入了这些数据驱动的技术来处理音频数据集。特别是，DNN模型在语音增强和分离中变得流行，并在提升语音可懂度和增强具有未知说话者的语音方面表现出色[10][11]。为了在语音增强和分离中发挥作用，DNN模型必须提取语音的重要特征，保持音频帧的顺序，利用局部和全局上下文信息来实现连贯的语音分离。这需要DNN模型包括专门满足这些要求的技术。这些技术的讨论是本评论的核心内容。</p>
 <p>此外，在计算机视觉和文本领域，通常使用大型预训练模型来提取有益于下游任务的通用表示。本评论还讨论了语音增强和分离工具采用的DNN技术，以减少计算复杂性，使它们能够在低延迟和资源受限的环境中工作。因此，该评论关注了DNN应用于语音增强和分离的整个流程，即从特征提取、模型实现、训练和评估。我们的目标是揭示DNN实现的每个层面上的主要技术。在每个部分中，我们强调了关键的新兴特征和存在的挑战。一篇最近的评论[12]只关注了执行语音分离的监督技术，而在这篇评论中，我们讨论了监督和无监督方法。此外，随着深度学习领域的迅速发展，新的技术不断涌现，这需要重新审视这些技术在语音增强和分离中的应用方式。该评论限于讨论DNN技术如何应用于单声道语音增强，因此不关注多通道语音分离（已在[13]中涵盖）。</p>
 <p>该论文首先在第2节中解释了语音增强和分离的类型，突出它们的关键要素以及专注于每种类型的工具。在第3节中，它讨论了语音增强和分离工具使用的关键语音特征。这一部分探讨了特征是如何派生的以及它们如何在监督学习技术中用于训练DNN模型。第5节讨论了工具用于建模语音中存在的长期依赖性的技术。论文在第6节中讨论了模型大小压缩技术。在第7节中，论文讨论了在语音增强和分离中使用的一些流行的目标函数。第8节讨论了一些工具如何实现无监督技术来实现语音增强和分离。第9节讨论了语音分离和增强工具如何适应目标环境。在第10节中，论文探讨了在语音增强和分离流程中如何利用预训练模型。最后，第11节探讨了未来的发展方向。图1总体上展示了论文的组织结构以及涵盖的主题。</p>
-<p><img loading="lazy" decoding="async" src="/post/2023-09-01-61deep-neural-network-techniques-for-monaural-speech-enhancement-and-separation-state-of-the-art-analysis/../../images/6b1c87764a5c9e9cd1fa07d28ab2a6bff67edef6cecde6bf7d4b5279acda1366.png" alt="图 0"></p>
+<p class="muted"><em>（原笔记附图：综述论文整体组织结构示意，详见原文 Fig. 1）</em></p>
 <h1 id="特征">特征</h1>
 <h2 id="dft-magnitude-features">DFT magnitude features</h2>
 <p>DFT幅度特征：这些特征首先将混合的原始波形y(t)转换为时间-频率（TF）表示（频谱图），使用DFT（具体来说，短时傅立叶变换（STFT））（方程11）[90]。时间-频率表示的幅度（方程13）作为深度神经网络（DNN）模型用于语音分离的输入。然后，DNN模型经过训练，学习如何分离TF-bin，以使每个源语音的成分被分组在一起。利用DFT特征的DNN语音增强和分离模型包括[91][83][92][93][94][95]等系统。使用DFT幅度作为特征的好处是具有高频率分辨率，因此需要使用较大的时间窗口，通常为32毫秒以上[20][21]用于语音，90毫秒以上用于音乐分离[96]。因此，这些模型必须处理增加的计算复杂性[97]。这促使其他语音分离模型使用比DFT幅度更低维度的特征。</p>
@@ -44,7 +44,7 @@
 <h2 id="dft-log-features">DFT log features</h2>
 <p>对原始信号进行短时傅立叶分析，计算每个重叠波形的DFT（参见方程11）。然后，从DFT的输出计算对数功率谱。考虑一个在时间-频率域中的噪声语音信号，即已对信号应用DFT（参见方程12）。从方程14，噪声信号的功率谱可以表示如方程23所示。
 但是有个地方需要注意：</p>
-<p><img loading="lazy" decoding="async" src="/post/2023-09-01-61deep-neural-network-techniques-for-monaural-speech-enhancement-and-separation-state-of-the-art-analysis/../../images/a34604b10df865bb68abdaecdbecf8afe0ce0c4f52e2c3bd131bd34d2f0597a4.png" alt="图 1"></p>
+<p class="muted"><em>（原笔记附图：噪声信号功率谱推导，详见原文 Eq. 23）</em></p>
 <h2 id="mfcc">MFCC</h2>
 <p>使用MFCC的动机在于，与DFT特征相比，它导致了降低的分辨率空间。较少的参数更容易学习，并且可能更好地推广到未见过的说话者和噪声[97]。然而，使用降低分辨率（如MFCC）的挑战在于，DNN估算的特征必须外推到DFT特征空间。由于工作在降低分辨率上，MFCC的自由度将受到降低分辨率特征空间维度的限制，远远小于DFT空间的维度。低秩近似生成次优的Wiener滤波器，不能考虑所有添加的噪声内容，导致降低的SDR[97]。MFCC特征已经在工具中得到了利用，如[101][68][102][83][103][104]。</p>
 <h2 id="补充特征">补充特征</h2>
@@ -60,10 +60,10 @@
 </ol>
 <h2 id="趋势统计">趋势统计</h2>
 <p>我们对500篇利用DNN进行语音增强（即多人说话者语音分离、降噪或去混响）的论文进行了分析。我们选择了2018年至2022年间发表的论文。我们感兴趣的问题是，这些工具中哪些特征更受欢迎？总结如图13所示。根据分析，时域特征的受欢迎程度从2018年到2022年迅速增长。DFT特征的使用略有下降，但在这五年内仍然受欢迎。MFCC和LPS等计算成本较高的特征的受欢迎程度有所下降。时域和DFT等计算成本较高的特征的受欢迎程度可能归因于计算机的改进计算能力以及高效的序列建模技术，如Transformer和时间卷积网络（见第5节讨论）。MFCC等特征由于其较低的分辨率而变得不那么受欢迎，在重建过程中必须进行外推，因此对增强语音质量存在上限。</p>
-<p><img loading="lazy" decoding="async" src="/post/2023-09-01-61deep-neural-network-techniques-for-monaural-speech-enhancement-and-separation-state-of-the-art-analysis/../../images/3e7f08a35d2ecdddb4b8d04e90d6260598e4ef680191c21ed889ca76b22eff34.png" alt="图 2"></p>
+<p class="muted"><em>（原笔记附图：声学特征表示对比，详见综述原文）</em></p>
 <p>We also investigated whether DFT or time-domain features produced the highest quality enhanced speech. Several works have conducted experiments with the goal to answer this question
 这些工作包括[174]和[175]。例如，[174]研究了Conv-TasNet（[10]）在编码器和解码器中使用不同输入类型时的性能。Conv-TasNet使用4ms的帧长度、2ms的步长和2ms的重叠。[174]中呈现的样本结果在表1中呈现，评估参数包括尺度不变信号失真（si_SDR）、信号失真（SDR）和词错误率（WER）。表1中的结果显示，Conv-TasNet模型在这些评估参数上稍微更好。</p>
-<p><img loading="lazy" decoding="async" src="/post/2023-09-01-61deep-neural-network-techniques-for-monaural-speech-enhancement-and-separation-state-of-the-art-analysis/../../images/1b1f6dda07d676cfa4cce646cfe3a934e91d05e055bfc36714bbbe5b7f4fa7a0.png" alt="图 3"></p>
+<p class="muted"><em>（原笔记附图：DFT 与时域特征在 Conv-TasNet 等模型上的指标对比，详见原文 Table 1）</em></p>
 <h1 id="长期时序建模">长期时序建模</h1>
 <h2 id="使用rnn">使用RNN</h2>
 <p>最初的语音分离模型，如[85][106][176]，依赖前馈DNN来从嘈杂的语音中估计干净的语音。然而，前馈DNN模型对于语音数据来说并不合适，因为它们无法有效地建模存在于语音数据中的跨时间的长期依赖关系。因此，研究人员逐渐引入了循环神经网络（RNN），它具有反馈结构，使得给定时间步t的表示是时间t处的数据、时间t-1处的隐藏状态和记忆的函数。在语音分离中被利用的一种RNN是长短时记忆（LSTM）[177]。LSTM具有内存块，由内存单元组成，用于记住临时状态，并具有多个门控单元，用于控制信息和梯度流动。LSTM结构可以用于模拟顺序预测网络，从而可以利用长期上下文信息[177]。[103][120][178]等工作利用LSTM来执行语音分离，而[115]则使用双向长短时记忆（BLSTM）网络，以利用序列中两侧的上下文信息。由于它们天生是顺序性的，RNN模型无法支持计算的并行化，这限制了它们在处理具有长序列的大型数据集时的使用，导致训练速度较慢[11]。此外，在语音分离中，典型的帧（输入特征）通常为25毫秒，对应于16kHz采样率下的400个样本，为了让LSTM直接在原始波形上工作，需要展开LSTM，以覆盖一个适度长度的音频，这是不现实的[179]。其他使用不同版本RNN的模型包括[180]。像[181]这样的模型使用门控循环单元（GRU）[182]来执行语音降噪。</p>
@@ -184,4 +184,4 @@ on Acoustics, Speech and Signal Processing - Proceedings, pp. 241–245, 2017.</
 invariant training of audio source separation using Sinkhorn’s algorithm,” ICASSP, IEEE
 International Conference on Acoustics, Speech and Signal Processing - Proceedings, vol.
 2021-June, pp. 491–495, 2021.</p>
-<p>&hellip; 参考arxiv</p></div><div class="article-end"><a href="/thoughts/ai/#speech">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>liuliang · 保持好奇，允许修正。</span><span class="foot-en">Stay curious, stay open to correction.</span></div><div class="foot-links"><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">交流 Discuss</a></div></footer></body></html>
+<p>&hellip; 参考arxiv</p></div><div class="article-end"><a href="/thoughts/ai/#speech">返回技术专题</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">讨论与纠错</a></div></article></main><footer class="foot"><div><span>liuliang · 保持好奇，允许修正。</span><span class="foot-en">Stay curious, stay open to correction.</span></div><div class="foot-links"><a href="mailto:ioyy900205@gmail.com">邮箱 Email</a><a href="/thoughts/feed.xml">RSS</a><a href="https://github.com/ioyy900205">GitHub</a><a href="https://github.com/ioyy900205/ioyy900205.github.io/issues">交流 Discuss</a></div></footer></body></html>
