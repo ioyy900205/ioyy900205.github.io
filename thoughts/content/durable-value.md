@@ -5,7 +5,8 @@
   "category": "business",
   "date": "2026-11-28",
   "status": "种子",
-  "order": 0
+  "order": 0,
+  "draft": true
 }
 ---
 

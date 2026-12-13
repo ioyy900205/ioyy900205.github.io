@@ -5,7 +5,8 @@
   "category": "reading",
   "date": "2026-11-28",
   "status": "种子",
-  "order": 2
+  "order": 2,
+  "draft": true
 }
 ---
 

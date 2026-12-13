@@ -109,10 +109,14 @@ table.bi td:last-child{color:var(--muted)}
 .article-deck{font-size:19px;color:var(--muted);line-height:1.8;margin:12px 0 26px}
 .draft{padding:12px 16px;background:#e9ede7;border-left:2px solid var(--accent);color:var(--muted);font-size:13px;margin:0 0 30px}
 .prose{font-size:17px;line-height:1.95;overflow-wrap:anywhere}
-.prose h2{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:34px 0 10px}
+.prose h2{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:36px 0 12px}
+.prose h3{font-size:18px;font-weight:650;margin:26px 0 8px}
 .prose p{margin:0 0 20px}
-.prose ul{padding-left:1.4em;margin:0 0 20px}
-.prose li{margin:4px 0}
+.prose ul,.prose ol{padding-left:1.45em;margin:0 0 20px}
+.prose li{margin:6px 0}
+.prose code{font-family:var(--mono);font-size:.86em}
+.prose :not(pre)>code{padding:.12em .34em;border-radius:3px;background:#e9ede7}
+.prose blockquote{margin:20px 0;padding:6px 16px;border-left:3px solid var(--accent);color:var(--muted)}
 .prose a,.article-end a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .article-end{border-top:1px solid var(--line);padding-top:20px;margin-top:40px;display:flex;flex-wrap:wrap;gap:22px;font-size:13px}
 .technical-article{max-width:740px}

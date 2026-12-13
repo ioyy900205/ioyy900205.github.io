@@ -5,7 +5,8 @@
   "category": "thoughts",
   "date": "2026-11-28",
   "status": "种子",
-  "order": 5
+  "order": 5,
+  "draft": true
 }
 ---
 
